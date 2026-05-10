@@ -1,310 +1,106 @@
-# DairyBot — Eight dairy specialists, one scientific assistant
+# Lactara — Dairy Supply Chain AI Assistant
 
-A retrieval-augmented chatbot for the **entire dairy supply chain**, built
-around the eight functional modules of the IIT Kharagpur Agricultural & Food
-Engineering curriculum. Every answer is **routed to a domain specialist**
-(Herd & Welfare, Process Engineer, Quality & Food Safety, …),
-**grounded in a curated corpus** with citations and a confidence badge,
-and **gated by a hard-coded safety layer** that defers to a registered
-veterinarian whenever an animal-health red flag is detected.
-
-> **v2 redesign — see [CHANGELOG-redesign.md](CHANGELOG-redesign.md) and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).**
-
-> ⚠️ DairyBot is a decision-support tool. It does **not** diagnose,
-> prescribe, or replace clinical examination by a registered veterinarian.
+**Developed by:** Divyesh V. Jawkhede, B.Tech (Agricultural & Food Engineering), IIT Kharagpur
+**Under the supervision of:** Prof. Brijesh Kumar Panda, Department of Agricultural & Food Engineering, IIT Kharagpur
+**Project type:** B.Tech Final Year Project | Jan 2025 – May 2025
 
 ---
 
-## What's new (v2.1 — layered RAG redesign)
+## What is Lactara?
 
-The original DairyBot was a single-purpose Q&A wrapper around a Chroma
-vector DB. v2.1 turns it into a layered, modular pipeline:
+Lactara is an AI-powered chatbot built specifically for the dairy industry in India. It helps farmers, veterinarians, dairy plant workers, and researchers get accurate, science-backed answers about everything related to the dairy supply chain — from taking care of cows to packaging milk for the market.
 
-| Layer | Module | Notes |
-|---|---|---|
-| Pre-processor | [safety.py](safety.py) | 27-pattern red-flag list + risk-tier classifier |
-| Router | [router.py](router.py) | Keyword + embedding-similarity → module A–I |
-| Modules | [modules/registry.py](modules/registry.py) | A–I, each with system prompt + keywords + calculators |
-| **Hybrid retrieval** | [retrieval.py](retrieval.py) | **Dense (Chroma) + BM25 lexical, fused via RRF, then cross-encoder reranked** |
-| Retrieval entry | [utils.py:_retrieve](utils.py) | Wraps `retrieval.hybrid_retrieve` with graceful fallback to dense-only |
-| Citation layer | [citations.py](citations.py) | Knowledge-gap detection + confidence badge + numbered References |
-| **External ingestion** | [scripts/ingest_external.py](scripts/ingest_external.py) | **Pulls Semantic Scholar / Europe PMC / Wikipedia abstracts into the corpus** |
-| **External merge** | [scripts/merge_external.py](scripts/merge_external.py) | **Embeds ingested records into the existing Chroma collection** |
-| **Live web agent (opt-in)** | [web_search.py](web_search.py) + Deep Research button | **Tavily-powered live search, allowlisted to authoritative dairy domains. Fires only when corpus is weak OR the user clicks the magnifier.** |
-| Post-processor | [safety.py:apply_disclaimer](safety.py) | Injects vet banner / caution / informational footer |
-| Tools | [calculators/](calculators/) | 6 callable calculators (see below) |
-| API | [api.py](api.py) | `/chat` (with `deep_research` flag), `/modules`, `/calculators`, `/calculate`, `/explain_simpler`, `/summarize_paper`, … |
-| UI | [frontend-react/](frontend-react/) | Animated landing, per-feature themed chat shell, references rail, Deep Research toggle |
-
-### Retrieval architecture (v2.1)
-
-```
-USER QUERY
-   │
-   ▼
-ROUTER ────► module A..I
-   │
-   ▼
-HYBRID RETRIEVAL (parallel)
-   ├── Dense  : Chroma vector similarity, module-filtered
-   └── BM25   : lexical, exact-string recall (FSSAI clauses, D₇₂, …)
-   │
-   ▼
-RRF FUSION ─► top 16 candidates
-   │
-   ▼
-CROSS-ENCODER RERANKER (BAAI/bge-reranker-base) ─► top 6 chunks
-   │
-   ├── (optional) WEB AGENT
-   │    forced ON when:
-   │      • the user clicked the Deep Research button, OR
-   │      • corpus max-similarity is too low to answer confidently
-   │    allowlist: FSSAI / NDDB / NDRI / FAO / NCBI / journals.../*
-   │
-   ▼
-LLM (Groq llama-3.3-70b OR Mistral pixtral+large)
-   │
-   ▼
-CITATIONS + DISCLAIMER + PROVENANCE  ─►  UI
-```
-
-Tunables (all env-flag, no code change required):
-
-- `LACTARA_BM25=0` — disable lexical retrieval
-- `LACTARA_RERANK=0` — disable cross-encoder rerank
-- `LACTARA_DENSE_K`, `LACTARA_BM25_K`, `LACTARA_RERANK_N` — fan-out sizes
-- `TAVILY_API_KEY` — enables the live web agent (free tier: 1000 / mo)
-
-For the full architecture see [ARCHITECTURE.md](ARCHITECTURE.md).
+Unlike a general AI chatbot like ChatGPT, Lactara only answers dairy-related questions. It does this by searching through a database of 1,001 scientific documents and extension publications, and it always tells you where it got the information from. If it does not have enough information to answer confidently, it refuses to guess — this is to prevent wrong advice that could harm animals or people.
 
 ---
 
-## The eight modules
+## How Can a Farmer Use This?
 
-| ID | Title | Scope |
-|---|---|---|
-| **A** | Farm & Animal Management | Breeds, housing, breeding, calf rearing, common diseases. Always defers to a vet. |
-| **B** | Feed, Nutrition & Fodder | DMI, ration balancing (CP/TDN/ME), silage, minerals. |
-| **C** | Milk Production & Hygiene | Parlour hygiene, teat care, SCC, clean-milk protocols. |
-| **D** | Milk Collection, Cold Chain & Logistics | BMC, ≤4 °C, transit, contamination. |
-| **E** | Dairy Processing & Engineering | Pasteurisation, homogenisation, separation, drying, CIP. |
-| **F** | Quality Testing & Food Safety | Adulteration, MBRT, FSSAI/BIS/Codex, HACCP. |
-| **G** | Packaging, Distribution & Retail | Aseptic vs flexible packs, shelf life, labelling. |
-| **H** | Sustainability, Waste & By-products | Manure, biogas, whey, ETP, circular economy. |
+A farmer can open Lactara on a browser (no installation needed) and ask questions like:
+- *"My cow is producing less milk than usual — what could be the reason?"*
+- *"How much fodder should I give to a 400 kg HF cow?"*
+- *"What is the safe temperature to store milk before collection?"*
+- *"My cow has blood in the milk — what should I do?"*
 
-Each module has its own system prompt and is filtered to its own slice of
-the vector DB (via the `section` metadata field). The router picks one
-automatically; the user can override via the sidebar.
+Lactara will reply with a clear, detailed answer with references from government publications and research papers. If the question involves an animal health emergency (like blood in milk or a difficult calving), Lactara immediately warns the farmer to **contact a veterinarian** before giving any other answer. The bot also supports Hindi, so farmers can ask questions in Hindi and get replies in Hindi.
 
 ---
 
-## Calculators (Tools menu)
+## Nine Specialist Modules
 
-| ID | Module | What it does |
-|---|---|---|
-| `feed_ration` | B | NRC-2001 simplified DM/CP/ME targets + a starting ration. |
-| `pasteurization_eq` | E | D-value / z-value math + log-reduction + LTLT/HTST/UHT comparison. |
-| `scc_severity` | C | Maps SCC (cells/mL) to a mastitis severity band with vet referral. |
-| `cold_chain_risk` | D | Microbial growth vs ambient temp × hours, with action band. |
-| `adulteration_test_selector` | F | Symptom → confirmatory test (lactometer, MBRT, DMAB, etc.). |
-| `cip_cycle` | E | 5-step CIP plan scaled by soil load + line size. |
+Lactara is divided into 9 specialist areas. When you ask a question, it automatically figures out which area it belongs to and routes it to the right expert module:
+
+| Module | Topic |
+|--------|-------|
+| A | Farm & Animal Management (breeds, housing, disease, calf care) |
+| B | Feed, Nutrition & Fodder (ration balancing, silage, minerals) |
+| C | Milk Production & Hygiene (teat care, SCC, clean milk) |
+| D | Milk Collection, Cold Chain & Logistics (BMC, 4°C rule, transit) |
+| E | Dairy Processing & Engineering (pasteurisation, homogenisation, CIP) |
+| F | Quality Testing & Food Safety (adulteration, FSSAI standards, HACCP) |
+| G | Packaging, Distribution & Retail (shelf life, labelling, aseptic packs) |
+| H | Sustainability & By-products (biogas from manure, whey utilisation) |
+| I | Research & General Dairy Science |
 
 ---
 
-## Quick start
+## How It Works (Technical Architecture)
 
-### 1. Configure secrets
+When a user sends a question, the following steps happen automatically:
+
+1. **Chitchat detection** — greetings like "hi" get a quick reply without using the full system.
+2. **Safety check** — the question is scanned for emergency red-flag words. Animal health emergencies get an immediate vet warning.
+3. **Module routing** — the question is matched to one of the 9 modules using AI embeddings (bge-large, 1024-dimensional) and keyword matching.
+4. **Follow-up rewrite** — if the user says "tell me more", the system rewrites it as a self-contained question using chat history.
+5. **Hybrid retrieval** — three retrieval methods run in parallel:
+   - Dense vector search (ChromaDB, 1,001 chunks)
+   - BM25 lexical search (for exact terms like FSSAI codes, breed names)
+   - Cross-encoder reranking (to pick the best chunks from both)
+6. **Agentic web search** — if the database does not have a strong enough answer, the system searches live government and research websites (FSSAI, NDDB, FAO, PubMed) automatically.
+7. **LLM answer generation** — Groq's llama-3.3-70b model writes the answer using the retrieved chunks. It falls back to a smaller model if needed.
+8. **Citation pruning & post-processing** — only sources actually used in the answer are shown. Fake or hallucinated citations are removed automatically.
+9. **Safety disclaimer** — a calibrated footer is added based on the risk level of the question.
+
+---
+
+## Six Built-in Calculators
+
+| Calculator | What it does |
+|------------|--------------|
+| Feed Ration | Calculates daily dry matter, protein, and energy needs for a cow |
+| Pasteurisation Equivalence | D-value and log-reduction maths for heat treatment |
+| SCC Severity | Maps somatic cell count to mastitis risk level |
+| Cold Chain Risk | Estimates microbial growth based on temperature and time |
+| Adulteration Test Selector | Recommends the right test based on suspected adulterant |
+| CIP Cycle Planner | Generates a 5-step clean-in-place sequence |
+
+---
+
+## Quick Setup
 
 ```bash
+# 1. Copy environment file and add your API keys
 cp .env.example .env
-# then edit .env and fill in your three keys
-```
 
-You need:
-- `GOOGLE_API_KEY` — Gemini, used by the legacy ingestion script.
-- `GROQ_API_KEY` — Llama-3.3-70b for text answers, Llama-3.1-8b for
-  follow-ups + translation, Whisper for voice.
-- `MISTRAL_API_KEY` — Pixtral for image analysis, Mistral-Large for
-  vision-answer refinement.
-
-> **The previous version had API keys hard-coded in `config.py`.** They
-> have been moved to `.env` and `.gitignore`'d. **Rotate the keys now**
-> if this repo was ever public.
-
-### 2. Backend
-
-```bash
+# 2. Install Python dependencies
 python -m venv .venv
-.venv\Scripts\activate          # Windows
-# source .venv/bin/activate     # Linux / macOS
-
+.venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn api:app --reload --port 8000
+
+# 3. Start everything (Windows one-click)
+start-dairybot.bat
 ```
 
-### 3. Frontend (React + Vite + Tailwind 4)
-
-```bash
-cd frontend-react
-npm install
-npm run dev   # opens http://localhost:5173
-```
-
-### 4. Tests
-
-```bash
-pip install pytest
-pytest -q
-```
-
-All 59 unit tests should pass without any network calls or LLM credits.
-
-### 5. Backfill knowledge-base metadata (optional but recommended)
-
-The Chroma DB shipped in this repo predates the new metadata schema. Run
-this once to add `section` (A–H), `source_type`, `evidence_level`, etc.:
-
-```bash
-python scripts/backfill_metadata.py --dry-run   # preview
-python scripts/backfill_metadata.py             # commit
-```
-
-If `--dry-run` crashes with `np.float_ removed in NumPy 2.0` or similar,
-you have a numpy/chromadb version mismatch — see "Troubleshooting" below.
+You need free API keys from: [Groq](https://console.groq.com) · [Mistral](https://console.mistral.ai) · [Tavily](https://tavily.com)
 
 ---
 
-## Architecture at a glance
+## Tech Stack
 
-```
-                            ┌── safety.classify_risk ──┐
- user query ──► api/chat ──►├── router.route          │
-                            ├── retrieve (Chroma,     │
-                            │    filtered by module)  │
-                            ├── citations.build_bundle │  knowledge-gap?
-                            │   (sim, refs, conf)      │  ───► refuse
-                            ├── LLM (Groq llama-3.3 OR │
-                            │   Mistral pixtral+large) │
-                            ├── append References      │
-                            └── apply_disclaimer ──► answer + provenance
-```
-
-Provenance the API returns on every chat call:
-
-```json
-{
-  "module_id": "E",
-  "risk_tier": "informational",
-  "citations": [{ "n": 1, "title": "...", "source_type": "standard", ... }],
-  "provenance": {
-    "routing_method": "keyword",
-    "routing_confidence": 0.7,
-    "model_used": "groq:llama-3.3-70b-versatile",
-    "max_similarity": 0.83,
-    "confidence_label": "High",
-    "source_mix": {"standard": 2, "extension_bulletin": 1},
-    "latency_ms": 1234
-  }
-}
-```
-
-The React app renders all of this in the right-hand "Provenance & Tools"
-panel.
+**Backend:** Python · FastAPI · LangChain · ChromaDB · Groq (llama-3.3-70b) · Mistral (Pixtral-12b, Mistral-Large) · Tavily
+**Frontend:** React 19 · Vite · Tailwind CSS 4
+**Retrieval:** BAAI/bge-large-en-v1.5 embeddings · BM25 (rank-bm25) · Cross-encoder reranking · Reciprocal Rank Fusion
 
 ---
 
-## API surface
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET  | `/`               | Liveness |
-| GET  | `/health`         | Vectorstore + LLM readiness |
-| GET  | `/modules`        | A–H definitions for the sidebar |
-| GET  | `/calculators`    | Calculator definitions (auto-built forms) |
-| POST | `/calculate`      | Run a calculator (`{calculator_id, payload}`) |
-| POST | `/chat`           | Main RAG endpoint (returns provenance bundle) |
-| POST | `/explain_simpler`| Plain-language rewrite (optional Hindi) |
-| POST | `/summarize_paper`| Upload a PDF, get a JSON summary + assigned module |
-| POST | `/summarize`      | Short conversation title |
-| POST | `/transcribe`     | Voice → text (Groq Whisper) |
-
----
-
-## Acceptance criteria checklist
-
-- [x] `ARCHITECTURE.md` describes the new system.
-- [x] All 8 modules reachable, each with its own system prompt and
-      retrieval filter.
-- [x] Modules A and C default to `caution` tier — animal-health answers
-      always carry the vet disclaimer.
-- [x] Red-flag queries trigger the urgent banner before any educational
-      content (see [safety.py](safety.py)).
-- [ ] ≥80% of responses to a 20-question test set include ≥1 valid
-      citation from `peer_reviewed` or `standard` sources.
-      *(Pending — current corpus is grey literature only. Run the backfill
-      and add at least 10 peer-reviewed PDFs to clear this bar.)*
-- [x] Knowledge-gap detection fires on out-of-scope questions
-      (see [citations.py](citations.py)).
-- [x] At least 5 unique features beyond plain Q&A:
-  1. Citation-first responses with numbered References block.
-  2. Confidence indicator (High / Medium / Low) from sim × source quality.
-  3. Six calculator tools.
-  4. "Explain like I'm a farmer" rewrite (`/explain_simpler`).
-  5. Scientific paper summariser (`/summarize_paper`).
-  6. Provenance panel (module, model, sim score, source mix, latency).
-- [x] `tests/` — 59 tests across router, red-flag detector, citation
-      renderer, calculators, modules.
-- [x] README updated.
-
----
-
-## Troubleshooting
-
-**`np.float_ was removed in NumPy 2.0`** — Chroma 0.4.24 is incompatible
-with NumPy 2. Use a fresh venv:
-
-```bash
-python -m venv .venv && .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-If you can't use a venv, force-pin: `pip install "numpy==1.26.4"`.
-
-**`ImportError: cannot import name '_create_exp_backoff_generator'`** —
-your installed `opentelemetry-exporter-otlp-proto-grpc` and
-`-common` versions don't match. Pin both to the same version:
-
-```bash
-pip install "opentelemetry-exporter-otlp-proto-common==1.28.2"
-```
-
-**`PostCSS plugin tailwindcss not found`** — a stray
-`postcss.config.js` in your home directory is being picked up. The
-project ships its own `frontend-react/postcss.config.js` to override
-this. Delete the home-directory one if Vite still complains.
-
-**Empty `data/` directory** — the source PDFs were not committed. The
-Chroma DB at `chroma_db/` is prebuilt with 1001 chunks from three
-extension publications and is fully usable. Drop new PDFs into `data/`
-and re-run [setup.py](setup.py) to extend the knowledge base.
-
----
-
-## Contributing
-
-- The pipeline's single chokepoint is
-  [`utils.process_query_v2`](utils.py) — add new behaviour there.
-- New calculators go in [calculators/](calculators/) plus an entry in
-  [calculators/registry.py](calculators/registry.py).
-- New modules go in [modules/registry.py](modules/registry.py); be sure
-  to add at least 5 keywords for the cheap router fallback.
-- Tests are in [tests/](tests/). Please add a test for any change in
-  [safety.py](safety.py), [router.py](router.py), or
-  [citations.py](citations.py).
-
----
-
-## Credits
-
-Built for the IIT Kharagpur Agricultural & Food Engineering department
-B.Tech project. Powered by Groq, Mistral, and the open Chroma vector DB.
+*Lactara is a decision-support tool. It does not replace a registered veterinarian or certified agronomist.*

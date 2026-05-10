@@ -3,6 +3,21 @@
 .env.*
 !.env.example
 
+# Academic deliverables (kept locally, not pushed to GitHub)
+Presentation.pdf
+Presentation.pptx
+Presentation.tex
+Report.pdf
+Report.tex
+
+# Internal dev / build artefacts
+ASSETS_INVENTORY.md
+CHANGELOG-redesign.md
+CHANGES.md
+DESIGN_SYSTEM.md
+ARCHITECTURE.md
+build_presentation.py
+
 # Python
 __pycache__/
 *.py[cod]
