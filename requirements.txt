@@ -1,0 +1,62 @@
+# Core Dependencies
+python-dotenv==1.0.0
+Pillow==10.4.0
+pandas==2.1.1
+httpx==0.27.2
+numpy==1.26.4
+
+# LangChain and Related
+langchain==0.2.16
+langchain-chroma==0.1.4
+langchain-community==0.2.17
+langchain-core==0.2.41
+langchain-experimental==0.0.65
+langchain-google-genai==1.0.10
+langchain-openai==0.1.25
+langchain-text-splitters==0.2.4
+chromadb==0.4.24
+
+# Embeddings and ML
+sentence-transformers==2.7.0
+torch
+transformers==4.45.1
+
+# Image Processing
+opencv-python==4.10.0.84
+
+# File Handling and Data Processing
+pathlib
+python-magic
+chardet
+
+# Google API
+google-generativeai==0.7.2
+
+# Utilities
+tqdm
+typing-extensions
+requests
+PyYAML==6.0.1
+
+# pysqlite3 is only needed on Linux/macOS where the bundled sqlite3 is too
+# old for Chroma. On Windows it has no wheel — skip it.
+pysqlite3-binary; sys_platform != "win32"
+
+# FastAPI server (was missing from requirements; needed by api.py)
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.9
+PyMuPDF==1.24.10
+pytest==8.3.3
+
+# Live web-search backend for agentic RAG (FSSAI / NDDB / ICAR / FAO / NCBI etc.).
+# Free tier: 1000 searches / month at https://tavily.com — set TAVILY_API_KEY in .env.
+# If not set, the bot still works with corpus + LLM training only.
+tavily-python==0.5.1
+
+# Hybrid retrieval (Phase 4a). BM25 indexes the corpus lexically so exact
+# strings (FSSAI clauses, D-values, breed names) recall cleanly even when
+# dense embeddings drift. The cross-encoder reranker re-scores the union
+# of dense + lexical hits against the actual query.
+rank_bm25==0.2.2
+

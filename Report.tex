@@ -1,0 +1,2035 @@
+% =====================================================================
+%  DairyBot -- Dual Degree Project Report (LaTeX source)
+%
+%  Compile with:  pdflatex Report.tex   (run twice for cross-references)
+%  Self-contained: every diagram is TikZ; only external image is the
+%  IIT Kharagpur logo (iit_kgp_logo.png) on the title page.
+% =====================================================================
+\documentclass[11pt,a4paper,oneside]{report}
+
+%------------------------------- packages ------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc,decorations.pathreplacing}
+\usepackage[hidelinks,colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+
+%-------------------------------- colours ------------------------------
+\definecolor{NavyBlue}{HTML}{1F3A6E}
+\definecolor{DairyBlue}{HTML}{2E7DA0}
+\definecolor{Pasture}{HTML}{6B8E4E}
+\definecolor{Cream}{HTML}{F8FBFD}
+\definecolor{Slate}{HTML}{4A6379}
+\definecolor{Gold}{HTML}{D4A24C}
+\definecolor{Barn}{HTML}{A0522D}
+
+%---------------------------- listing style ----------------------------
+\lstdefinestyle{pycode}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{NavyBlue}\bfseries,
+  commentstyle=\color{Pasture}\itshape,
+  stringstyle=\color{Barn},
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=8pt,
+  language=Python, frame=single, framerule=0.4pt, rulecolor=\color{black!30},
+  showstringspaces=false, breaklines=true, captionpos=b
+}
+\lstset{style=pycode}
+
+%--------------------------- header / footer ---------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyhead[R]{BTP-2 Report}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%------------ title formatting (decreasing font hierarchy) -------------
+\titleformat{\chapter}[display]
+  {\normalfont\LARGE\bfseries\color{NavyBlue}}{\chaptertitlename\ \thechapter}{10pt}{\LARGE}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{NavyBlue}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{DairyBlue}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\itshape\color{Slate}}{\thesubsubsection}{1em}{}
+\titlespacing*{\chapter}{0pt}{-22pt}{16pt}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+\setlength{\headheight}{14pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{2pt}
+
+%---------------------------------- meta -------------------------------
+\title{DairyBot: A Multi-Specialist Retrieval-Augmented\\
+Conversational Assistant for the Indian Dairy Supply Chain}
+\author{Divyesh V. Jawkhede}
+\date{Spring 2025--26 Session}
+
+% =====================================================================
+\begin{document}
+
+% ============================== Cover ================================
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+{\LARGE\bfseries DairyBot:\\[6pt]
+A Multi-Specialist Retrieval-Augmented Conversational\\[3pt]
+Assistant for the Indian Dairy Supply Chain\par}
+\vspace{1.4cm}
+{\large BTP\,-\,2 REPORT\par}
+\vspace{1.4cm}
+{Submitted by\par}
+\vspace{6pt}
+{\large\bfseries Divyesh V. Jawkhede\par}
+{Roll No.\ 22AG36027\par}
+{Dual Degree in Agricultural and Food Engineering\par}
+{Indian Institute of Technology Kharagpur\par}
+\vspace{1.2cm}
+{Under the Supervision of\par}
+\vspace{6pt}
+{\large\bfseries Prof.\ Brajesh Kumar Panda\par}
+{Department of Agricultural and Food Engineering\par}
+{Indian Institute of Technology Kharagpur\par}
+\vspace{1.0cm}
+\includegraphics[width=3.6cm]{iit_kgp_logo.png}
+\vfill
+{Department of Agricultural \& Food Engineering\par}
+{Indian Institute of Technology Kharagpur\par}
+\vspace{6pt}
+{Spring 2025--26 Session\par}
+\end{titlepage}
+
+% =========================== Certificate (candidate) =================
+\thispagestyle{empty}
+\vspace*{0.6cm}
+\begin{center}\textbf{\large\underline{CERTIFICATE FROM THE CANDIDATE}}\end{center}
+\vspace{1.0cm}
+
+I hereby certify that the project report entitled,
+``\textbf{DairyBot: A Multi-Specialist Retrieval-Augmented Conversational
+Assistant for the Indian Dairy Supply Chain}'', and submitted is completely
+original and has not been submitted for award of any degree or internship
+anywhere.
+
+\vspace{1.6cm}
+Yours Sincerely,
+
+\vspace{1.8cm}
+
+\begin{tabular}{@{}p{3.6cm}l}
+\textbf{Name:}                            & Divyesh V.\ Jawkhede\\[4pt]
+\textbf{Roll No.:}                        & 22AG36027\\[4pt]
+\textbf{Affiliation:}                     & Indian Institute of Technology Kharagpur\\[4pt]
+\textbf{Degree Programme:}                & Dual Degree in Agricultural and Food Engineering\\[4pt]
+\textbf{Batch Year:}                      & 2022\,--\,2027\\
+\end{tabular}
+
+\vspace{1.8cm}\hfill\textbf{Sign.\ (with date)}
+\newpage
+
+% =========================== Certificate (supervisor) ================
+\thispagestyle{empty}
+\vspace*{0.6cm}
+\begin{center}\textbf{\large\underline{CERTIFICATE FROM THE SUPERVISOR}}\end{center}
+\vspace{1.0cm}
+
+I hereby certify that the project report entitled,
+``\textbf{DairyBot: A Multi-Specialist Retrieval-Augmented Conversational
+Assistant for the Indian Dairy Supply Chain}'', which is being submitted by
+\textbf{Mr.\ Divyesh V.\ Jawkhede} as part of his \textbf{BTP-2}
+in the Dual Degree programme in Agricultural and Food Engineering, is completely
+original and has not been submitted for award of any degree or internship
+anywhere. The entire work was done under my supervision and guidance.
+
+\vspace{2.6cm}
+\noindent Yours Sincerely,\\[8pt]
+\textbf{Prof.\ Brajesh Kumar Panda}\\
+(Supervisor)\\
+Department of Agricultural and Food Engineering\\
+Indian Institute of Technology Kharagpur
+\newpage
+
+% =========================== Abstract ================================
+\pagenumbering{roman}
+\setcounter{page}{2}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+India is the world's largest milk producer, yet behind that scale sits a
+quieter and rarely-discussed problem: the people who actually run the dairy
+chain are remarkably under-served when it comes to information. A smallholder
+farmer cannot reach a veterinarian at six in the morning, a young
+entrepreneur cannot easily find the right pasteurisation temperature or the
+applicable food-safety clauses, and a cooperative officer cannot pause to
+read four government PDFs before deciding whether to accept a late tanker.
+Generic AI chatbots help only at the surface: they cannot read the latest
+regulatory notification, they invent citations that do not exist, they
+default to foreign rather than Indian framing, and they freely cross safety
+boundaries that should belong to a registered veterinarian.
+
+This report introduces \textbf{DairyBot}, an AI assistant designed
+specifically for the Indian dairy supply chain. Internally, DairyBot is not
+one chatbot but \emph{nine connected specialists} -- one for each stage of
+the dairy journey, from herd and welfare through to breeding and
+reproduction. A retrieval-augmented pipeline backs every answer with a real,
+clickable source drawn either from a curated local corpus or from a
+restricted live-web layer that prefers Indian regulators. A safety perimeter
+that lives outside the language model defers clinical animal-health
+decisions to a registered veterinarian. The user-facing application is a
+React single-page chat with a Python (FastAPI) backend, runs in both
+English and Hindi, ships with six built-in calculators, and surfaces the
+sources used in a side panel that the user can open with a click.
+
+DairyBot is meant to be a working tool, not a tech demo. For a smallholder
+farmer it acts as an always-on extension officer; for a young dairy
+entrepreneur it acts as a one-stop reference room covering everything from
+breed selection to FSSAI labelling rules to biogas digester sizing. The
+ambition behind the project is simple: lower the cost of \emph{knowing the
+right thing at the right time}, which, in dairy farming, is usually the
+difference between a profit and a loss.
+
+\vspace{4pt}
+\noindent\textbf{Keywords:} dairy farming, decision support, AI assistant,
+nine-specialist architecture, retrieval-augmented generation, FSSAI, NDDB,
+Indian dairy, dairy entrepreneurship, smallholder, English / Hindi.
+
+\newpage
+
+% =========================== Contents ================================
+\tableofcontents
+\listoffigures
+\listoftables
+
+% =========================== Abbreviations ===========================
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabular}{ll}
+\toprule
+\textbf{Abbreviation} & \textbf{Full Form}\\
+\midrule
+AI            & Artificial Intelligence / Artificial Insemination (per context)\\
+API           & Application Programming Interface\\
+BMC           & Bulk Milk Cooler\\
+BIS           & Bureau of Indian Standards\\
+BM25          & Best Matching 25 (Okapi lexical retrieval)\\
+CIP           & Cleaning-In-Place\\
+CPCB          & Central Pollution Control Board\\
+DAHD          & Department of Animal Husbandry \& Dairying\\
+DOI           & Digital Object Identifier\\
+ETP           & Effluent Treatment Plant\\
+FSSAI         & Food Safety \& Standards Authority of India\\
+HACCP         & Hazard Analysis \& Critical Control Points\\
+HTST / LTLT   & High-Temperature Short-Time / Low-Temperature Long-Time pasteurisation\\
+ICAR          & Indian Council of Agricultural Research\\
+LLM           & Large Language Model\\
+MBRT          & Methylene Blue Reduction Test\\
+NDDB          & National Dairy Development Board\\
+NDRI          & National Dairy Research Institute\\
+PMC           & PubMed Central\\
+RAG           & Retrieval-Augmented Generation\\
+RRF           & Reciprocal Rank Fusion\\
+SCC           & Somatic Cell Count\\
+SOP           & Standard Operating Procedure\\
+UHT           & Ultra-High-Temperature treatment\\
+UI / UX       & User Interface / User Experience\\
+\bottomrule
+\end{tabular}
+\newpage
+
+% =====================================================================
+\pagenumbering{arabic}\setcounter{page}{1}
+
+% =====================================================================
+\chapter{Introduction}
+
+This chapter sets up the problem the project addresses, sketches the
+solution at a high level, lists the objectives the work was designed to
+meet, and gives a one-page map of the rest of the report. The detailed
+treatment of each topic begins from Chapter~2 onwards.
+
+\section{The Setting}
+
+Dairy farming is one of the oldest forms of organised agriculture and, in
+India, one of the most important pillars of the rural economy. The country
+produces roughly a quarter of the world's milk, the sector contributes
+around five per cent of national GDP, and several tens of millions of
+livelihoods depend on it. What makes Indian dairy unusual is the
+\emph{shape} of that scale: very large overall output made up of very small
+individual operators, with the median farmer owning fewer than five animals
+and twice-a-day cooperative collection serving as the connective tissue.
+Dairy is also tightly coupled with the rest of agriculture -- crop residues
+feed the animals, manure returns to the field, and green-fodder
+cultivation exists primarily to support the herd -- so any improvement in
+the dairy chain has knock-on effects beyond it.
+
+\section{The Problem}
+
+Behind the scale, however, sits a quieter daily problem: the people who
+actually run the dairy chain are remarkably under-served when it comes to
+information. The relevant knowledge does exist -- in regulatory documents
+from FSSAI and BIS, in technical bulletins from NDDB, ICAR, and NDRI, in
+Codex and FAO handbooks, and in peer-reviewed dairy-science literature --
+but it is scattered across many sources, often paywalled, and almost never
+written in a form that a working farmer or a young entrepreneur can read at
+the moment they need it.
+
+\medskip
+
+The natural reflex is to reach for a general-purpose chatbot. These tools
+are fluent and broadly useful, but four practical weaknesses keep them from
+being the right primary advisor for a dairy operation. They do not stay
+current with newly issued regulations; they sometimes invent sources that
+do not actually exist when the link is opened; they default to foreign
+rather than Indian framing on questions of breed, climate, and compliance;
+and they have no built-in safety boundary, so they will happily prescribe
+medicines and dosages for a sick animal that should be the call of a
+registered veterinarian. Chapter~2 expands on each of these limitations and
+on the design principles they imply.
+
+\section{The DairyBot Approach}
+
+DairyBot is an AI assistant built specifically for the Indian dairy supply
+chain. The central design choice is to stop pretending one chatbot can
+sensibly answer everything in dairy. Instead, the system is structured as
+\emph{nine connected specialists}, each focused on one stage of the
+chain -- herd and welfare, nutrition and fodder, milking and hygiene, cold
+chain, processing, food safety, packaging, sustainability, and breeding.
+A small router decides which specialist should answer each question, a
+hybrid retrieval pipeline finds the most relevant passages in a curated
+knowledge base of Indian and international sources, and a hosted language
+model writes the final answer in the voice of the active specialist. Every
+answer carries clickable citations to real documents; nothing the user sees
+in the references panel is fabricated. A safety layer that lives outside
+the language model redirects clinical animal-health questions to a
+registered veterinarian, and a Deep Research mode reaches out to a
+restricted live-web layer of trusted dairy sources when the local corpus
+falls short.
+
+\section{Objectives}
+
+The project was guided by six specific objectives:
+
+\begin{enumerate}[leftmargin=22pt,itemsep=3pt]
+\item Build a nine-specialist routing architecture aligned with the actual
+structure of the Indian dairy chain, rather than the generic
+``one-chatbot-for-everything'' pattern.
+\item Back every answer with a real, citable source -- never a
+fabricated URL -- and prefer Indian regulators when both Indian and
+foreign sources are available.
+\item Combine a curated local corpus with a controlled live-web layer so
+that recent regulatory updates surface even when the local corpus is
+out of date.
+\item Support both English and Hindi end to end so that a user in either
+language is treated as a first-class user, not a translation case.
+\item Provide domain-specific calculators for the quantitative decisions
+that chat alone cannot replace.
+\item Maintain an explicit safety perimeter that defers clinical
+animal-health decisions to a registered veterinarian, and that cannot
+be removed by clever prompting.
+\end{enumerate}
+
+\section{Organisation of the Report}
+
+The remainder of the report is organised so that each chapter has one job
+and does not repeat the others.
+
+\medskip
+
+Chapter~\ref{ch:bg} provides the domain background, decomposes the dairy
+chain into nine stages, and develops the design principles that follow from
+the limitations of generic AI. Chapter~\ref{ch:arch} presents the system
+architecture, names every model and library used, and walks through the
+six-step request pipeline at a high level. Chapter~\ref{ch:pipe} opens up
+that pipeline and looks inside each step in detail. Chapter~\ref{ch:ui}
+describes what the user actually sees and feels in the application.
+Chapter~\ref{ch:specialists} treats each of the nine specialists in turn.
+Chapter~\ref{ch:eval} reports a structured evaluation built around four
+focused tests, including a side-by-side comparison with a generic chatbot.
+Chapter~\ref{ch:concl} concludes with contributions, limitations, and
+future work.
+
+% =====================================================================
+\chapter{Background and Motivation}\label{ch:bg}
+
+This chapter develops the context behind the design choices that the rest
+of the report describes. It first decomposes the Indian dairy chain into
+its nine working stages and explains why each stage deserves its own
+specialist. It then revisits the four limitations of generic AI assistants
+that Chapter~1 introduced and turns each one into a design principle that
+DairyBot was built to satisfy.
+
+\section{The Indian Dairy Chain in Nine Stages}
+
+Behind every packet of milk on a retail shelf is a chain of nine connected
+activities, each with its own science, its own regulatory references, and
+its own characteristic ways of going wrong. The animal must be bred and
+housed, fed, milked hygienically, the milk cooled and transported,
+processed in a plant, tested for safety and adulteration, packaged and
+distributed, and the by-products of the operation handled responsibly so
+the whole cycle can repeat. Figure~\ref{fig:chain} shows how these nine
+stages connect.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  stage/.style={draw=DairyBlue, rounded corners=4pt, fill=DairyBlue!12,
+                minimum width=2.45cm, minimum height=0.95cm, align=center,
+                line width=0.5pt},
+  loop/.style={draw=Gold!90!black, rounded corners=4pt, fill=Gold!18,
+               minimum width=2.45cm, minimum height=0.95cm, align=center,
+               line width=0.5pt},
+  byprod/.style={draw=Pasture, rounded corners=4pt, fill=Pasture!14,
+                 minimum width=2.45cm, minimum height=0.95cm, align=center,
+                 line width=0.5pt},
+  arr/.style={->,>=Stealth,thick,NavyBlue!75},
+  loopa/.style={->,>=Stealth,thick,Gold!85,dashed},
+  byarr/.style={->,>=Stealth,thick,Pasture!85,dashed}
+]
+% top row (left to right)
+\node[loop]  (breed) {Breeding \&\\Reproduction};
+\node[stage, right=5mm of breed] (herd)  {Herd \&\\Welfare};
+\node[stage, right=5mm of herd]  (nutr)  {Nutrition \&\\Fodder};
+\node[stage, right=5mm of nutr]  (milk)  {Milking \&\\Hygiene};
+\node[stage, right=5mm of milk]  (cold)  {Cold Chain \&\\Logistics};
+% bottom row (right to left)
+\node[stage, below=10mm of cold] (proc)  {Dairy\\Process};
+\node[stage, left=5mm of proc]   (qual)  {Quality \&\\Food Safety};
+\node[stage, left=5mm of qual]   (pack)  {Packaging \&\\Distribution};
+\node[byprod, left=5mm of pack]  (sust)  {Sustainability\\\& By-products};
+% main flow
+\draw[arr] (breed) -- (herd);
+\draw[arr] (herd)  -- (nutr);
+\draw[arr] (nutr)  -- (milk);
+\draw[arr] (milk)  -- (cold);
+\draw[arr] (cold)  -- (proc);
+\draw[arr] (proc)  -- (qual);
+\draw[arr] (qual)  -- (pack);
+\draw[arr] (pack)  -- (sust);
+% breeding loop closes the cycle
+\draw[loopa] (sust.west) .. controls +(-1.4,0.4) and +(-1.4,-0.4) .. (breed.west);
+\end{tikzpicture}
+\caption{The Indian dairy supply chain decomposed into nine connected
+stages, each served by one specialist in DairyBot. Solid arrows show the
+journey of milk from the herd to the consumer; the dashed arrow shows that
+the cycle closes through breeding, and that the Sustainability stage feeds
+manure, water, and energy back into the earlier stages.}
+\label{fig:chain}
+\end{figure}
+
+These nine stages are not arbitrary categories invented for this report.
+They map onto how the industry actually hires its people, how regulators
+actually publish their standards, and how entrepreneurs typically scope
+their ventures. Treating the entire chain as one bucket would force the
+assistant to answer milking questions and packaging questions with the same
+voice and the same sources, which is precisely the limitation that generic
+chatbots already suffer from. Treating the chain as nine specialists keeps
+each domain focused, each set of references relevant, and each safety rule
+appropriate to its stage.
+
+\section{Why Information Friction Persists}
+
+For a sector of this size, the people who run the dairy chain are remarkably
+under-served when it comes to information. The relevant knowledge does
+exist -- in regulatory documents from FSSAI and BIS, in technical bulletins
+from NDDB, ICAR, and NDRI, in Codex and FAO handbooks, and in
+peer-reviewed dairy-science literature -- but it is scattered across many
+sources, often paywalled, and almost never written in a form a working
+operator can read at the moment they need it.
+
+\medskip
+
+The cost of this gap is not theoretical. It shows up every day as
+preventable disease in animals, mistimed feeding decisions, milk spoilage
+in the cold chain, mistakes in food-safety compliance, and rejected
+packaging or labelling. The bottleneck is not knowledge in the world; it is
+\emph{access} to that knowledge at the right moment by the right person.
+
+\section{Where Generic AI Assistants Fall Short}
+
+The natural modern reflex is to use a general-purpose chatbot for the
+access problem. These tools are remarkably fluent, and for broad
+educational questions they are genuinely helpful. For a real dairy
+operation, however, four practical limitations keep them from being the
+right primary advisor.
+
+\subsection{They Do Not Stay Current}
+
+A general assistant only knows what was on the internet up to the date its
+training was completed. After that date, it is blind to anything new. In a
+regulation-heavy sector like dairy, where new food-safety rules,
+environmental norms, and quality standards are issued every few months,
+this is a serious problem: an answer that was correct two years ago may
+not be the answer that an inspector will accept today.
+
+\subsection{They Sometimes Invent Their Sources}
+
+When a user asks for a reference, a general assistant will often produce a
+link or paper title that looks plausible but does not actually exist when
+opened. The answer itself may even be correct, but the citation cannot be
+relied on. For a project report, an audit document, or any setting where
+the source has to be verifiable, this is a deal-breaker.
+
+\subsection{They Default to Foreign Framing}
+
+Trained predominantly on text from North America and Europe, general
+assistants describe cattle housing as if it were built for cold winters,
+default to USDA or EU regulators rather than FSSAI or BIS, and suggest
+fodder crops that are uncommon in India. The advice may be technically
+correct elsewhere, but it is frequently the \emph{wrong} advice for Indian
+conditions.
+
+\subsection{They Cross Safety Boundaries}
+
+A general assistant will happily prescribe medicines and dosages for a sick
+animal. That decision should belong to a registered veterinarian who has
+actually seen the case. An information system can usefully describe what
+the symptoms might mean and what tests to run, but it must not behave as a
+substitute for a vet. Without an explicit safety boundary, generic
+assistants cross this line.
+
+\section{Design Principles}
+
+Each limitation in the previous section maps directly to a design principle
+that DairyBot was built to satisfy.
+
+\begin{enumerate}[leftmargin=22pt,itemsep=3pt]
+\item \textbf{Currency by retrieval, not training.} Whenever an answer
+depends on something that may have changed recently, the assistant
+consults a curated knowledge base or, when needed, a restricted
+live-web layer rather than relying on training-time knowledge.
+\item \textbf{Honest, verifiable citations.} Every reference shown to the
+user is a real link to a real document. The assistant never invents a
+source; if no source is available, no source is shown.
+\item \textbf{India-anchored framing.} Indian regulators, research
+institutes, and extension publications sit at the top of the trusted
+list. International sources are still consulted when useful, but they
+do not crowd out the local context.
+\item \textbf{Safety perimeter outside the model.} For sensitive
+questions, especially those involving animal-health treatment, the
+assistant explains the situation and redirects the user to a
+qualified veterinarian. This boundary is enforced in code, outside
+the language model, so it cannot be removed by clever prompting.
+\end{enumerate}
+
+The next chapter shows how these principles translate into a concrete
+system architecture.
+
+% =====================================================================
+\chapter{System Architecture}\label{ch:arch}
+
+This chapter gives the system-level picture: a three-tier web application
+with a retrieval-augmented generation pipeline at its core. Section~3.1
+introduces the three tiers; Sections~3.2 and~3.3 list the libraries,
+services, and models in each tier; Section~3.4 lays out the exact model
+identifiers used so the build is reproducible; Section~3.5 walks through
+the six-step request pipeline that a user question travels through; and
+Section~3.6 describes the knowledge base the system reads from. The
+internals of each pipeline step are then opened up in Chapter~\ref{ch:pipe}.
+
+\section{High-Level Architecture}
+
+DairyBot follows a classic three-tier web architecture. The \emph{browser
+tier} renders the chat UI and never holds API keys. The \emph{application
+tier} is a Python (FastAPI) backend that exposes a small set of HTTP
+endpoints and orchestrates the pipeline. The \emph{data and model tier}
+holds the corpus, the retrievers, and the hosted-model clients.
+Figure~\ref{fig:tier} shows the three tiers and the technology used in
+each.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  tier/.style={draw=NavyBlue, rounded corners=6pt, fill=NavyBlue!8,
+               minimum width=14cm, minimum height=2.0cm, align=center,
+               line width=0.6pt},
+  ml/.style={draw=DairyBlue, rounded corners=6pt, fill=DairyBlue!12,
+             minimum width=14cm, minimum height=2.4cm, align=center,
+             line width=0.6pt}
+]
+\node[tier] (browser)
+  {\textbf{Browser tier} (single-page application)\\[2pt]
+   React 19 $\cdot$ Vite $\cdot$ Tailwind CSS $\cdot$ Framer Motion\\
+   \texttt{marked} for Markdown render, \texttt{DOMPurify} for HTML sanitisation};
+\node[tier, below=4mm of browser] (api)
+  {\textbf{Application tier} (Python backend)\\[2pt]
+   FastAPI $\cdot$ Pydantic $\cdot$ CORS $\cdot$ LangChain orchestration\\
+   Endpoints: \texttt{/chat}, \texttt{/calculate}, \texttt{/transcribe}, \texttt{/summarize}};
+\node[ml, below=4mm of api] (data)
+  {\textbf{Data and model tier}\\[2pt]
+   Chroma vector store $\cdot$ \texttt{rank\_bm25} sidecar $\cdot$ \texttt{BAAI/bge-large-en-v1.5} embeddings\\
+   Synthesis: \texttt{llama-3.3-70b-versatile} (Groq) $\to$ \texttt{gemini-1.5-flash} fallback\\
+   Vision: \texttt{pixtral-12b-2409} $\cdot$ Voice: \texttt{whisper-large-v3-turbo} $\cdot$ Live web: Tavily};
+\draw[->,>=Stealth,thick,NavyBlue!75] (browser.south) -- node[right,xshift=2pt] {\scriptsize HTTP / JSON} (api.north);
+\draw[->,>=Stealth,thick,NavyBlue!75] (api.south) -- node[right,xshift=2pt] {\scriptsize Python calls} (data.north);
+\end{tikzpicture}
+\caption{Three-tier architecture of DairyBot. The browser tier renders the
+chat UI; the application tier exposes a small set of HTTP endpoints and
+orchestrates the pipeline; the data-and-model tier holds the corpus, the
+retrievers, and the hosted-model clients.}
+\label{fig:tier}
+\end{figure}
+
+The headline idea is that none of the heavy lifting is done by a single
+black-box model. Routing, retrieval, fusion, reranking, and safety all
+live in inspectable code, and the language model is used only for the
+final writing step on top of already-vetted passages. This is also why the
+stack stays swappable: the embedding model, the reranker, the synthesis
+LLM, and the live-web provider can each be replaced without touching the
+rest of the pipeline.
+
+\section{The Application Stack}
+
+Table~\ref{tab:stack-app} lists the libraries and services that make up
+the browser and application tiers, together with a one-line description of
+what each one is responsible for.
+
+\begin{table}[h]
+\centering
+\caption{Application stack: frontend, backend, and storage.}
+\label{tab:stack-app}
+\renewcommand{\arraystretch}{1.30}
+\footnotesize
+\begin{tabular}{p{3.0cm}p{10.6cm}}
+\toprule
+\textbf{Layer} & \textbf{Choice and role}\\
+\midrule
+Frontend
+  & React 19 with the Vite build tool and Tailwind CSS for the chat UI;
+    Framer Motion handles per-specialist colour transitions; \texttt{marked}
+    renders the model's Markdown and \texttt{DOMPurify} sanitises it before
+    insertion so the answer can never inject scripts.\\
+\addlinespace
+Backend
+  & A FastAPI service in Python exposes endpoints for chat, calculators,
+    document summarisation, and voice transcription. A CORS layer fronts
+    the API for local development; the server warms its retrieval and LLM
+    clients once at startup so the first request does not pay an
+    initialisation tax.\\
+\addlinespace
+Vector store
+  & Chroma persists the embedded passages locally on disk, so the corpus
+    travels with the repository and no managed-database dependency is
+    introduced.\\
+\addlinespace
+Document parsing
+  & PyMuPDF reads and chunks the PDF corpus during ingestion; LangChain
+    text-splitters slice each document into roughly 1000-character
+    passages with a 100-character overlap so semantic context survives
+    the boundary.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Language and Retrieval Stack}
+
+Table~\ref{tab:stack-ml} lists the corresponding choices for the language
+and retrieval side: how passages and queries are encoded, how candidates
+are ranked, and how the final answer is written.
+
+\begin{table}[h]
+\centering
+\caption{Language and retrieval stack: embeddings, ranking, generation, multimodal, and live web.}
+\label{tab:stack-ml}
+\renewcommand{\arraystretch}{1.30}
+\footnotesize
+\begin{tabular}{p{3.0cm}p{10.6cm}}
+\toprule
+\textbf{Layer} & \textbf{Choice and role}\\
+\midrule
+Embeddings
+  & \texttt{BAAI/bge-large-en-v1.5} (1024-dim) encodes both the corpus
+    and incoming queries; the same model backs the embedding-pass router,
+    so ``meaning'' is measured the same way everywhere in the system.\\
+\addlinespace
+Lexical retrieval
+  & A BM25 index built with \texttt{rank\_bm25} sits next to the dense
+    store and catches exact strings (clause numbers, breed names,
+    instrument readings) that vector similarity misses.\\
+\addlinespace
+Fusion + rerank
+  & The dense and lexical hit lists are merged with reciprocal rank
+    fusion (RRF, $k{=}60$). The fused top-N is then re-scored by a
+    \texttt{BAAI/bge-reranker-base} cross-encoder, which is the single
+    biggest quality lever in the pipeline.\\
+\addlinespace
+Synthesis LLMs
+  & \texttt{llama-3.3-70b-versatile} on Groq writes the long answers;
+    \texttt{llama-3.1-8b-instant} (also Groq) handles cheap auxiliary
+    tasks such as follow-up rewriting and conversation titles;
+    \texttt{gemini-1.5-flash} on Google is the silent fallback when
+    Groq is rate-limited. Generation runs at temperature~0.3.\\
+\addlinespace
+Vision branch
+  & \texttt{pixtral-12b-2409} (Mistral) describes the uploaded image,
+    \texttt{mistral-large-latest} refines that description in the active
+    specialist's voice, and the result is folded back into the regular
+    text pipeline.\\
+\addlinespace
+Voice input
+  & \texttt{whisper-large-v3-turbo} on Groq's audio endpoint transcribes
+    dictated questions before they enter the router.\\
+\addlinespace
+Live-web layer
+  & Tavily Search API in Deep Research mode, restricted by an allowlist
+    of dairy-relevant domains (FSSAI, NDDB, ICAR, NDRI, BIS, FAO, Codex,
+    Europe~PMC, Wikipedia) and biased towards Indian regulators.\\
+\addlinespace
+Routing \& safety
+  & Custom Python modules handle module routing, follow-up rewriting,
+    vet-deferral, and out-of-domain detection \emph{outside} the LLM, so
+    these guarantees cannot be removed by clever prompting.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Models of Record}
+
+Hosted-model identifiers churn, so the family-level naming above can drift
+out of date even when the architecture is unchanged. For reproducibility,
+Table~\ref{tab:models} pins every exact model used in this build, with the
+role each plays and the provider that hosts it. This is the canonical
+record of what was actually run during the project.
+
+\begin{table}[h]
+\centering
+\caption{Models of record: exact identifiers used in this build.}
+\label{tab:models}
+\renewcommand{\arraystretch}{1.25}
+\footnotesize
+\begin{tabular}{p{4.4cm}p{4.6cm}p{4.6cm}}
+\toprule
+\textbf{Role} & \textbf{Model identifier} & \textbf{Provider}\\
+\midrule
+Long-form synthesis            & \texttt{llama-3.3-70b-versatile} & Groq (LPU inference API)\\
+Lightweight synthesis          & \texttt{llama-3.1-8b-instant}    & Groq (LPU inference API)\\
+Text fallback                  & \texttt{gemini-1.5-flash}        & Google (Generative AI API)\\
+Vision-capable fallback        & \texttt{gemini-1.5-pro}          & Google (Generative AI API)\\
+Vision describe                & \texttt{pixtral-12b-2409}        & Mistral (Mistral API)\\
+Vision refine                  & \texttt{mistral-large-latest}    & Mistral (Mistral API)\\
+Voice transcription            & \texttt{whisper-large-v3-turbo}  & Groq (audio endpoint)\\
+Dense embeddings               & \texttt{BAAI/bge-large-en-v1.5}  & Local (HuggingFace)\\
+Cross-encoder rerank           & \texttt{BAAI/bge-reranker-base}  & Local (HuggingFace)\\
+Lexical retrieval              & BM25 (Okapi, RRF $k{=}60$)        & Local (\texttt{rank\_bm25})\\
+Live-web search                & Tavily Search API (allowlisted)   & Tavily\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Six-Step Request Pipeline}
+
+When a user types a question into DairyBot, the question does not go
+straight to a language model. It travels through six steps, each of which
+performs one specific job before passing the question on to the next.
+Figure~\ref{fig:arch} shows the full path. Solid arrows show the default
+route; the dashed branch on the right shows the optional Deep Research
+step that fires when the local knowledge base lacks confidence or the user
+explicitly asks for fresh sources.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  block/.style={draw=NavyBlue, rounded corners=4pt, fill=NavyBlue!8,
+                minimum width=6.6cm, minimum height=1.05cm, align=center,
+                line width=0.5pt},
+  pivot/.style={draw=DairyBlue, rounded corners=4pt, fill=DairyBlue!14,
+                minimum width=6.6cm, minimum height=1.05cm, align=center,
+                line width=0.7pt},
+  side/.style={draw=Pasture, rounded corners=4pt, fill=Pasture!12,
+               minimum width=4.4cm, minimum height=1.05cm, align=center,
+               line width=0.5pt},
+  arr/.style={->,>=Stealth,thick,NavyBlue!75},
+  optarr/.style={->,>=Stealth,thick,Pasture!85,dashed}
+]
+\node[pivot] (q) {\textbf{User question} (React 19 + Vite frontend)\\\scriptsize text $\cdot$ voice (\texttt{whisper-large-v3-turbo}) $\cdot$ image (\texttt{pixtral-12b-2409}) $\cdot$ EN / HI};
+\node[block, below=5mm of q] (route) {\textbf{Step 1. Route} (FastAPI backend)\\\scriptsize keyword pass $+$ \texttt{bge-large-en-v1.5} embedding pass};
+\node[block, below=5mm of route] (search) {\textbf{Step 2. Hybrid retrieval}\\\scriptsize Chroma dense $+$ BM25 lexical $\to$ RRF fusion ($k{=}60$)};
+\node[side, right=10mm of search] (web) {\textbf{Step 3. Deep Search}\\\scriptsize Tavily, allowlisted dairy domains};
+\node[block, below=5mm of search] (rerank) {\textbf{Step 4. Cross-encoder rerank}\\\scriptsize \texttt{bge-reranker-base} re-scores top-N};
+\node[pivot, below=5mm of rerank] (write) {\textbf{Step 5. Synthesis LLM}\\\scriptsize \texttt{llama-3.3-70b-versatile} (Groq) $\to$ \texttt{gemini-1.5-flash} fallback, $T{=}0.3$};
+\node[block, below=5mm of write] (safety) {\textbf{Step 6. Safety check $+$ citations}\\\scriptsize vet-deferral, dedup, real clickable URLs};
+\node[pivot, below=5mm of safety] (out) {\textbf{Final answer} in chat $+$ references panel};
+
+\draw[arr] (q) -- (route);
+\draw[arr] (route) -- (search);
+\draw[optarr] (search.east) -- (web.west);
+\draw[optarr] (web.south) |- (rerank.east);
+\draw[arr] (search) -- (rerank);
+\draw[arr] (rerank) -- (write);
+\draw[arr] (write) -- (safety);
+\draw[arr] (safety) -- (out);
+\end{tikzpicture}
+\caption{The six-step request pipeline. Solid arrows show the default
+path of an in-corpus question; the dashed branch on the right is the
+optional Deep Research step, which fires automatically when local
+retrieval is uncertain or on demand when the user clicks the Deep
+Research button.}
+\label{fig:arch}
+\end{figure}
+
+A short summary of each step:
+
+\begin{enumerate}[leftmargin=22pt,itemsep=3pt]
+\item \textbf{Route.} Decide which of the nine specialists should handle
+the question, using a fast keyword pass and, when needed, an
+embedding-based meaning pass.
+\item \textbf{Hybrid retrieval.} Run a dense and a lexical search over the
+local corpus in parallel, fuse the two ranked lists with reciprocal
+rank fusion.
+\item \textbf{Deep Research (optional).} Reach out to a restricted live-web
+layer when confidence is low or the user requests it.
+\item \textbf{Cross-encoder rerank.} Re-score the fused top-$N$ with a
+small cross-encoder so the most relevant passages rise to the top.
+\item \textbf{Synthesis.} Hand the selected passages and conversation
+context to the synthesis LLM, which writes the answer in the active
+specialist's voice.
+\item \textbf{Safety + citations.} Run a vet-deferral check, deduplicate
+sources, and populate the references panel with real, clickable links.
+\end{enumerate}
+
+The next chapter opens up each step in detail.
+
+\section{The Knowledge Base}
+
+DairyBot reads from a knowledge base built up over the duration of the
+project. The collection is intentionally mixed: a purely textbook-based
+corpus would be too theoretical for a working farmer, while a purely
+informal collection would be too weak for a food-safety auditor. The mix
+gives the assistant both practical, hands-on guidance and defensible,
+research-backed answers in the same conversation.
+
+\medskip
+
+Four kinds of source make up the corpus. \emph{Hands-on field guidance} --
+extension bulletins from Indian agencies, modular farm-design handbooks,
+international processing handbooks -- explains how to actually do something
+on the ground. \emph{Peer-reviewed scientific literature}, collected from
+open databases such as Europe~PMC, anchors answers that need a research
+backing. \emph{Government and regulatory documents} (FSSAI notifications,
+BIS dairy standards, Codex Alimentarius references) cover compliance.
+\emph{General encyclopedia material} provides broad background for first-
+time questions on a topic.
+
+\medskip
+
+On the engineering side, every document is parsed with PyMuPDF during
+ingestion and split into roughly 1000-character passages with a
+100-character overlap. Each passage is then encoded with
+\texttt{BAAI/bge-large-en-v1.5} and stored in Chroma alongside its
+metadata: which of the nine specialists it belongs to, what kind of source
+it came from, who wrote it, when it was published, and where it can be
+found. These tags drive specialist-aware filtering at retrieval time and
+the source-type badges next to each citation in the references panel. A
+small scheduled job pulls in newly published research papers and refreshed
+encyclopedia summaries periodically, so the corpus keeps growing rather
+than depending on a single one-time ingestion.
+
+% =====================================================================
+\chapter{Inside the Pipeline}\label{ch:pipe}
+
+This chapter looks more closely at the inner workings of each pipeline
+step. The earlier chapter described what these steps do; this chapter
+explains how they do it, and points out the design choices that make a
+measurable difference in the quality of the final answer.
+
+\section{Routing the Question}
+
+The first thing that happens to an incoming question is routing. A
+question about feed efficiency does not benefit from being answered by the
+packaging specialist, even if a few words happen to overlap.
+
+\medskip
+
+Routing happens in two passes. The first pass is a keyword check: every
+specialist has a small dictionary of words and short phrases that strongly
+indicate its territory. The Cold Chain specialist, for example, is
+associated with words like ``tanker'', ``cooler'', and ``temperature
+breach''. If the user's question hits one specialist's dictionary clearly
+more than the others, the choice is made on that basis alone. This is
+fast and reliable for the common case.
+
+\medskip
+
+The second pass kicks in only when the keyword check is uncertain. In that
+case, the question is encoded with \texttt{BAAI/bge-large-en-v1.5} and
+compared against pre-computed embeddings of each specialist's scope
+description. The specialist whose description is closest in meaning wins.
+This catches the case where the user asks a real question without using
+any of the obvious keywords -- for example, ``why is my cow refusing to
+eat in the afternoon'' without ever using the word ``feed''.
+
+\subsection{Follow-up Rewriting}
+
+A small companion to the router, the \emph{follow-up rewriter}, supports
+multi-turn conversations. Users frequently send vague short messages such
+as ``explain that more simply'' or ``what about for buffaloes?'' that, on
+their own, do not contain enough information to route or to search.
+The rewriter detects these vague follow-ups, expands them into
+self-contained questions using the recent chat history as context, and
+hands the rewritten form to the router. The user's original message stays
+unchanged on screen; only the search uses the rewritten form.
+\texttt{llama-3.1-8b-instant} performs the rewrite, since the task is
+short and high-frequency and does not need a 70B-parameter model.
+
+\section{Hybrid Retrieval}
+
+Once a question has been routed, the assistant searches its knowledge
+base. Two retrievers run in parallel because each catches things the
+other misses.
+
+\medskip
+
+The \emph{dense retriever} compares the embedded query against the
+embedded passages stored in Chroma and returns its top-$k$ candidates by
+cosine similarity (default $k{=}12$). This is the path that finds passages
+that talk about the same idea even when they use different words.
+
+\medskip
+
+The \emph{lexical retriever} runs BM25 over the same corpus through
+\texttt{rank\_bm25} and returns its own top-$k$ candidates (also default
+$k{=}12$). This is the path that finds passages with the exact strings
+that vector similarity drifts past: clause numbers from a regulation,
+instrument readings written in a particular notation, the name of a
+specific breed, or a Hindi-language term that does not have an obvious
+English equivalent.
+
+\medskip
+
+The two ranked lists are then merged with \emph{reciprocal rank fusion}
+($k{=}60$). RRF scores each passage by $\sum 1 / (k + r_i)$ across the
+two retrievers, so a passage that appears strongly in either ranked list
+rises to the top of the fused list. The fusion is robust to the fact that
+the two retrievers use very different scoring scales and does not require
+manual tuning.
+
+\section{Cross-Encoder Reranking}
+
+The fused list from the previous step is fast but coarse. To sharpen it,
+\texttt{BAAI/bge-reranker-base} -- a small cross-encoder -- reads the
+question and each candidate passage \emph{together} and produces a fresh
+relevance score that takes the interaction between the two into account.
+Only the top few passages after this re-check are passed forward to the
+synthesis step.
+
+\medskip
+
+This re-check is the single most consistent quality lever in the pipeline.
+It routinely promotes a passage that the first two retrievers ranked
+tenth into the top three, simply because it actually answers the question.
+It is also the easiest piece to switch off in a low-resource deployment:
+when computing power is limited, the rest of the pipeline still works
+without it; the answers just become a little less sharp.
+
+\section{Synthesis and Answer Writing}
+
+The selected passages, the chat history, and the active specialist's
+profile are then handed to the synthesis LLM. The primary writer is
+\texttt{llama-3.3-70b-versatile}, served by Groq's LPU inference API for
+low-latency streaming output. \texttt{gemini-1.5-flash} on Google's
+Generative AI API is wired as a silent fallback for the moments when the
+primary path is rate-limited or unavailable. Generation runs at
+temperature~0.3 and the prompt is shaped so the model leads with the
+directly useful information, writes in the voice of the active specialist,
+does not refer to figures or tables the user cannot see, and never invents
+a source it was not given.
+
+\medskip
+
+When the knowledge base does not have a strong match for the question and
+the user has not explicitly asked for Deep Search, the model is told to
+fall back on its own training knowledge but to be honest about the lack of
+source material: it may name well-known authoritative documents that it
+knows about, but it will not invent links or paper titles. This is the
+same anti-hallucination discipline that runs throughout the rest of the
+system.
+
+\subsection{Citations}
+
+The passages that survive the rerank are bundled with citation information
+before being passed to the writer, so the assistant can both write the
+answer and tell the user exactly where each piece of information came
+from. Two design choices in this step are worth calling out.
+
+\medskip
+
+\textit{Deduplication.} If the same publication appears in three different
+passages, the references panel should only show that publication once, not
+three times. The deduplication rule is written so that documents without
+an obvious file name or page number -- for example, papers pulled from an
+online research database -- are still correctly counted as separate
+sources rather than being lumped together.
+
+\medskip
+
+\textit{Ordering.} If a question has been answered partly by a real,
+clickable web source and partly by a local file, the references panel
+always lists the clickable source first. The user opens the panel and
+immediately sees something they can read, instead of scrolling past
+references that need a separate file viewer. The numbering in the answer
+body matches this preferred order, so the experience is consistent.
+
+\section{Deep Research: The Live-Web Layer}\label{sec:deepsearch}
+
+Even a carefully built knowledge base cannot contain everything about
+every dairy topic, especially when the question concerns very recent
+regulatory updates or fresh research. Deep Research is the part of the
+system that reaches out beyond the local corpus to the live internet.
+
+\medskip
+
+Deep Research is triggered in two ways. The first is automatic: when the
+top relevance score from local retrieval is below a configured confidence
+threshold, the system quietly assumes the local knowledge base does not
+have a strong answer and reaches out to the web on its own. The second is
+manual: the user clicks the Deep Research button next to the input bar
+before sending the question. When the button is clicked, a small banner
+appears in the composer telling the user that the next message will hit
+the live web, and the typing indicator that follows reads ``Searching
+live web sources, about thirty seconds.'' This makes the slower path
+visible and explicit, never accidental.
+
+\medskip
+
+The web call itself is made through the Tavily Search API and is governed
+by two important constraints (Figure~\ref{fig:deep}). The first is an
+\emph{allowlist} of dairy-relevant domains: FSSAI, NDDB, DAHD, BIS, ICAR,
+NDRI, FAO, Codex, the WHO, dairy-science journals, and curated
+encyclopedic sources. Anything outside the allowlist is admitted only with
+a heavy score penalty so the system never quotes from random blogs or
+marketing pages. The second is an \emph{Indian-source boost}: when both an
+Indian regulator and a foreign extension service can answer a question,
+the Indian source is preferred, so the user gets advice that is actually
+applicable to Indian conditions, climate, breeds, and rules.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  trig/.style={draw=Gold!90!black, rounded corners=4pt, fill=Gold!18,
+               minimum width=5.0cm, minimum height=0.95cm, align=center,
+               line width=0.5pt},
+  block/.style={draw=NavyBlue, rounded corners=4pt, fill=NavyBlue!8,
+                minimum width=11.0cm, minimum height=0.95cm, align=center,
+                line width=0.5pt},
+  pivot/.style={draw=DairyBlue, rounded corners=4pt, fill=DairyBlue!14,
+                minimum width=11.0cm, minimum height=0.95cm, align=center,
+                line width=0.7pt},
+  arr/.style={->,>=Stealth,thick,NavyBlue!75}
+]
+\node[trig] (auto) {Local retrieval confidence below threshold};
+\node[trig, right=10mm of auto] (manual) {User clicks Deep Research button};
+\node[block, below=5mm of $(auto)!0.5!(manual)$] (agent) {Tavily live-web search agent};
+\node[block, below=4mm of agent] (filter) {Restrict to allowlisted dairy-relevant domains\\\scriptsize FSSAI $\cdot$ NDDB $\cdot$ ICAR $\cdot$ NDRI $\cdot$ BIS $\cdot$ FAO $\cdot$ Codex $\cdot$ Europe~PMC $\cdot$ Wikipedia};
+\node[block, below=4mm of filter] (rank) {Score and rank, with Indian sources prioritised};
+\node[block, below=4mm of rank] (merge) {Clean, deduplicate, attach metadata};
+\node[pivot, below=4mm of merge] (out) {Merge into references at the top of the panel};
+
+\draw[arr] (auto) -- (agent);
+\draw[arr] (manual) -- (agent);
+\draw[arr] (agent) -- (filter);
+\draw[arr] (filter) -- (rank);
+\draw[arr] (rank) -- (merge);
+\draw[arr] (merge) -- (out);
+\end{tikzpicture}
+\caption{The Deep Research path. Either the system itself notices low
+local confidence, or the user explicitly asks for fresh sources. The query
+is then sent to a Tavily live-web agent, results are filtered by an
+allowlist, re-scored with Indian sources prioritised, and the merged
+results lead the references panel.}
+\label{fig:deep}
+\end{figure}
+
+The results returned from the live web are not handed straight to the
+user. They are first cleaned and deduplicated, given the same kind of
+metadata as local passages (which website they came from, what type of
+source it is, what its score is), and then merged into the references
+list ahead of local passages. When Deep Research has been used, the user
+opens the references panel and sees the freshest sources at the top, with
+the local-knowledge-base sources below.
+
+\section{Safety and Out-of-Domain Handling}
+
+Before the answer is shown, two automatic checks run on top of it. The
+first is a \emph{safety check}. If the original question contains signs of
+a serious animal-health concern, the answer is automatically tagged with
+a clear note redirecting the user to a registered veterinarian. The
+boundary is enforced in Python, outside the language model, so it cannot
+be removed by clever prompting.
+
+\medskip
+
+The second is an \emph{out-of-domain check}. If the user asks something
+clearly unrelated to dairy -- for example a question about cricket
+scores -- the assistant opens with a short, polite line explaining that
+this is outside its expertise, and only then provides whatever general
+information it can. This keeps the assistant friendly without pretending
+to be an expert in fields it was not built for. A small mirror of the
+same idea handles questions about the assistant itself: when users ask
+``what calculators do you have'' or ``where is the references panel'',
+the system has a structured description of its own features that it can
+quote from, instead of guessing or hallucinating.
+
+\section{Working with Images and Voice}
+
+Some questions are easier to ask with a picture or by voice than by typing.
+A farmer might want to show the assistant a photograph of a cow's leg, or
+an entrepreneur might want to upload a photograph of a product label and
+ask whether it complies with regulations. To support this, the assistant
+accepts image attachments alongside text and runs them through a two-stage
+vision pipeline: \texttt{pixtral-12b-2409} on the Mistral API produces a
+literal written description of the image, and \texttt{mistral-large-latest}
+refines that description into the voice of the active specialist. The
+refined description is then folded back into the regular flow as if the
+user had typed it, so the final answer is still grounded in the same
+knowledge base and uses the same citation discipline as a text-only
+question.
+
+\medskip
+
+Voice messages follow the same idea. Dictated audio is first transcribed
+by \texttt{whisper-large-v3-turbo} on Groq's audio endpoint, and the
+transcript then enters the regular text pipeline. From the user's point of
+view, the assistant simply listens.
+
+% =====================================================================
+\chapter{User Interface and Experience}\label{ch:ui}
+
+The earlier chapters described what DairyBot does on the inside. This
+chapter describes what the user actually sees and feels in the
+application. It is intentionally short: the goal is to give the reader a
+clear mental picture of the interface, not to walk through every styling
+rule.
+
+\section{Layout}
+
+The application opens with a public landing page that introduces the nine
+specialists and explains, in everyday language, how the assistant works.
+A first-time visitor is shown a short popup that asks them to choose a
+language -- English or Hindi -- before the rest of the application loads.
+
+\medskip
+
+Once inside, the screen is divided into three panes. The chat window sits
+in the centre. The sidebar sits on the left and holds chat history, saved
+messages, the language switch, and the dark/light-mode toggle. The
+references panel sits on the right and lists every source used in the
+active answer, with a clickable link, a small icon for the website, and a
+short label that names the type of source. On smaller screens the
+references panel slides in from the bottom as a drawer rather than a side
+rail.
+
+\section{The Chat Surface}
+
+The user's messages appear on the right and the specialist's replies
+appear on the left, with a small icon showing which specialist is
+speaking. Replies are formatted as clean prose, with bullet points and
+short headings where they help. Each reply carries small action buttons
+(save, ask again, simpler explanation) and a short list of follow-up
+suggestions that the user can click to continue the conversation without
+typing anything.
+
+\medskip
+
+While an answer is being generated, a typing indicator with three bouncing
+dots appears in the position where the new bubble will be. If Deep
+Research is active, the indicator includes the label ``Searching live web
+sources, about thirty seconds'', so the user understands why this answer
+is taking longer than usual.
+
+\section{The Input Bar}
+
+The input bar is more than a text field; it is the central control
+surface of the application. From left to right it offers an image-upload
+button (for sending photographs of animals, packaging, or test results),
+a microphone button (for dictating messages), and a Deep Research button
+(for forcing a live-web search on the next message). The text area grows
+as the user types, so long messages remain readable. While an answer is
+streaming, the Send button transforms into a Stop button so the user can
+cancel a long-running answer without refreshing the page.
+
+\medskip
+
+When the Deep Research button is active, a small banner appears above the
+text area reminding the user that the next message will hit the live web.
+This makes it impossible to accidentally trigger the slower, paid path.
+After the message is sent, the banner clears and Deep Research returns to
+off, so the next message goes through the normal fast path unless the
+button is clicked again.
+
+\section{The References Panel}
+
+The references panel sits to the right of the chat. Whenever a new answer
+arrives, the panel populates with the sources behind that answer. Every
+entry is clickable; opening it takes the user to the original document --
+a regulator's PDF, a research paper, an encyclopedia article. Each entry
+also carries a small badge naming the source type (regulatory, research,
+extension, encyclopedia) and a label naming the website it came from.
+When Deep Search has been used, the live-web sources appear at the top of
+the list, ahead of local-corpus sources, because they are usually the
+freshest and most directly relevant.
+
+\medskip
+
+The panel opens automatically when an answer arrives, and the chat window
+resizes smoothly to make room for it instead of snapping. The user can
+collapse the panel and reopen it from a small toggle on the chat header.
+
+\section{Per-Specialist Theming}
+
+Each of the nine specialists has its own colour theme tied to the part of
+the chain it covers. Cold Chain has a cool, blue-leaning palette;
+Sustainability has a green, organic palette; Quality and Food Safety has a
+more clinical, pale palette. When the user pins a specialist, or when the
+system routes a question to a different specialist, the chat window
+quietly changes colour to match. The change is animated: background,
+bubble accents, references-panel tint, and send-button colour all glide
+between the two themes over a fraction of a second, rather than snapping.
+This gives the user an unspoken visual confirmation of which specialist
+is speaking.
+
+\section{Bilingual Operation}
+
+The whole interface is available in both English and Hindi, including the
+landing page, the labels, and the chat composer. The language is chosen on
+first visit and can be changed at any time from a switch in the sidebar.
+On the chat side, a question typed in Hindi is translated to English
+before the search step and the answer is translated back to Hindi before
+display. From the user's point of view, the assistant simply speaks Hindi.
+
+\section{Built-in Calculators}
+
+DairyBot ships with six small interactive calculators, accessible from a
+button in the chat header. Each calculator opens in a centred popup, asks
+the user a short list of inputs in plain language, runs the calculation,
+and shows the result with a brief explanation. The calculators cover
+ration balancing, pasteurisation equivalence, somatic-cell-count
+interpretation, cold-chain breach risk, adulteration test selection, and
+cleaning-cycle planning. They are accessible from any specialist, but
+each calculator naturally pairs with one or two specialists where its
+question is most likely to come up. Appendix~B lists the full set with
+the modules they primarily serve.
+
+\section{Sidebar, History, and Saved Messages}
+
+The sidebar on the left holds the user's history. Past chat sessions are
+listed there, each with a short title generated automatically from its
+first message. A search field lets the user find an old conversation by
+typing a word from it. A separate ``saved messages'' list lets the user
+pin individual answers across sessions, so important information --
+a calculated ration plan, a regulatory clause -- can be recalled without
+re-asking the question. The sidebar also holds the language switch and
+the dark/light-mode toggle, both of which take effect across the entire
+application without reloading the page.
+
+% =====================================================================
+\chapter{The Nine Specialist Features}\label{ch:specialists}
+
+The dairy supply chain is long. It begins with a calf being born on a
+farm and ends with a packet of milk, a tub of curd, or a slab of paneer
+being picked up from a shop shelf. Between those two points sit a dozen
+stages with their own science, their own rules, and their own ways of
+going wrong. DairyBot was built around this reality. Instead of being one
+generic chatbot that tries to answer everything in the same voice, it has
+been split into nine specialist features that follow the natural shape of
+the chain (Figure~\ref{fig:chain}).
+
+\medskip
+
+This chapter walks through each of the nine specialists in turn.
+Table~\ref{tab:modules} summarises them, and the sections that follow
+describe each one in plain language: what part of dairy it covers, why it
+deserves its own specialist, and what it actually does for the user.
+
+\begin{table}[h]
+\centering
+\caption{The nine specialist profiles inside DairyBot.}
+\label{tab:modules}
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\begin{tabular}{cp{4.0cm}p{7.5cm}}
+\toprule
+\textbf{ID} & \textbf{Specialist} & \textbf{Primary scope}\\
+\midrule
+A & Herd \& Welfare Advisor                & Housing, breeding choice, calf rearing, herd health\\
+B & Nutrition \& Fodder Specialist         & Rations, fodder, silage, minerals, water\\
+C & Milking \& Hygiene Specialist          & Parlour routine, udder health, clean-milk practice\\
+D & Cold Chain \& Logistics Engineer       & Bulk cooling, transport, temperature breaches\\
+E & Dairy Process Engineer                 & Heat treatment, separation, drying, plant cleaning\\
+F & Quality \& Food Safety Officer         & Adulteration testing, regulatory standards, food-safety planning\\
+G & Packaging \& Distribution Lead         & Pack formats, labelling, retail shelf life\\
+H & Sustainability \& By-products Engineer & Manure, biogas, whey, wastewater, footprint\\
+I & Breeding \& Reproduction Specialist    & Heat detection, insemination timing, calving care\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Herd and Welfare Advisor}
+
+The first specialist is about the cow herself. Before there is any milk,
+any plant, or any packet, there is a living animal that must be housed,
+fed, kept comfortable, and kept healthy. Indian dairy operations often
+lose silent money here: animals fall sick a little, give a little less
+milk, and the cause is rarely identified until it has gone on for months.
+
+\medskip
+
+The Herd and Welfare Advisor handles the day-to-day life of the herd. It
+explains how a cattle shed should be designed for the local climate, how
+much space each cow needs, how ventilation and flooring should be planned,
+and how the daily routine should look. It helps the user pick the right
+breed for their region and herd size, walks through the early life of a
+calf, and explains the biosecurity practices that keep visitors and
+vehicles from bringing diseases onto the farm. It is also tuned to
+recognise the early warning signs of common problems and to guide the user
+on what to check next and when to call a veterinarian.
+
+\section{Nutrition and Fodder Specialist}
+
+Feed is the single largest running cost on a dairy farm and at the same
+time the single biggest lever on how much milk a cow produces, how rich
+that milk is, and how long the cow stays productive. Most farmers and many
+small entrepreneurs underestimate it: they focus on breed, on housing, on
+machinery, but the ration in the trough day after day is what decides the
+economics of the farm.
+
+\medskip
+
+The Nutrition and Fodder Specialist helps the user design a balanced diet
+for their animals. It explains the basic logic of animal nutrition in
+simple terms and offers an interactive Feed Ration Balancer where the
+user can enter the cow's weight, current milk yield, and stage of
+lactation and get back a suggested daily feed plan. Beyond the daily
+ration, it covers seasonal feeding, the basics of preserving fodder
+through silage and hay, and common troubleshooting cases such as a cow
+whose appetite has dropped or whose milk yield is falling without an
+obvious medical cause.
+
+\section{Milking and Hygiene Specialist}
+
+The third specialist is about the moment milk actually leaves the cow. The
+stage is short -- a few minutes per cow -- but it is where the entire
+quality of the final product is decided. Milk that leaves the udder
+cleanly can survive the rest of the supply chain. Milk that is
+contaminated at the udder is already on its way to spoilage no matter how
+good the cooling and processing later are.
+
+\medskip
+
+The Milking and Hygiene Specialist walks the user through the
+clean-milk routine: how the udder should be prepared before milking, what
+disinfectants should be used and for how long, and how the milking machine
+itself should be cleaned and maintained. It also helps the user
+understand udder health -- how to recognise the early signs of mastitis,
+how to read laboratory reports about somatic cell counts, and when a sick
+cow should be milked separately or treated. The bundled SCC Interpreter
+tool takes a somatic-cell-count number and explains, in plain language,
+what that number means for the cow and for the milk.
+
+\section{Cold Chain and Logistics Engineer}
+
+The fourth specialist looks at what happens to milk in the few hours
+between leaving the farm and reaching a dairy plant. Milk is one of the
+most perishable foods in existence: every extra hour at room temperature
+roughly doubles the bacterial load. Breakdowns in the cold chain are one
+of the most common -- and most expensive -- causes of milk loss in India,
+and they often happen silently inside trucks and small cooling units that
+nobody is watching.
+
+\medskip
+
+The Cold Chain and Logistics Engineer helps the user think through the
+entire cooling and transport network. It explains how a Bulk Milk Cooler
+works, what size suits a given collection volume, and what to do during
+power cuts. It walks the user through how an insulated tanker should be
+loaded, how long milk can safely sit at different temperatures, and how
+to plan collection routes so no batch spends too long warm. The
+Cold-Chain Breach Risk calculator estimates spoilage risk for a given
+route from temperature and time and reports whether the batch is likely
+to be acceptable at the receiving plant.
+
+\section{Dairy Process Engineer}
+
+The fifth specialist deals with the dairy plant itself, the building
+where raw milk is turned into the products that consumers actually buy.
+Plant operations are technically the most demanding part of the supply
+chain. Decisions about heating, cooling, separating, fermenting, and
+cleaning the equipment all have direct consequences for safety, taste,
+shelf life, and energy bills. A small mistake in this stage can convert a
+tanker of good milk into a recall.
+
+\medskip
+
+The Dairy Process Engineer covers heat treatment of milk, separation of
+cream and skim, homogenisation, fermentation for products like curd and
+yoghurt, evaporation and drying, and the cleaning cycles that scrub
+equipment between batches. Two interactive tools support the most
+quantitative parts: the Pasteurisation Equivalence calculator checks
+whether a chosen time/temperature combination is equivalent to the
+standard pasteurisation recipe, and the CIP Cycle Planner produces a
+five-step cleaning cycle scaled by soil load and line size.
+
+\section{Quality and Food Safety Officer}
+
+The sixth specialist handles testing, quality control, and the regulatory
+side of dairy. Even when every earlier stage has been done well, the
+product still has to be checked, documented, and proven to be safe before
+it can be sold. India's food-safety standards and dairy-specific rules
+change often; an operation that does not stay current can fail an audit
+even if its actual product is fine.
+
+\medskip
+
+The Quality and Food Safety Officer helps the user choose the right test
+for a given situation -- adulteration screening, bacterial-load checks,
+or stability tests on a finished product. It explains the most common
+laboratory procedures in simple steps, so a small operator who has never
+run such a test can understand what is being checked and why. It also
+helps the user build the basic structure of a food-safety plan,
+identifying critical control points, what should be measured at each, and
+what records should be kept. The Adulteration Test Selector takes a
+particular suspicion (suspected water dilution, starch addition, and so
+on) and recommends the most appropriate confirmatory test.
+
+\section{Packaging and Distribution Lead}
+
+The seventh specialist is about the last leg, from the dairy plant to the
+consumer. Once the product is made, it has to be packed in a format that
+protects it, labelled in a way that satisfies the regulator, and
+distributed in a way that keeps it fresh until it is opened. Small
+startups in particular spend a disproportionate amount of effort on
+packaging decisions, and generic information sources rarely help with the
+local realities of Indian retail.
+
+\medskip
+
+The Packaging and Distribution Lead helps the user compare packaging
+options for a given product. It explains the strengths and weaknesses of
+different formats -- plastic pouches, rigid bottles, aseptic cartons,
+traditional glass -- and how each one performs against the heat,
+humidity, and handling typical of Indian shops. It walks the user through
+mandatory labelling requirements and covers retail-side issues such as
+correct chilled display, why some pack formats spoil faster on shelf than
+others, and how to plan distribution so products arrive at retailers with
+enough remaining shelf life to actually sell.
+
+\section{Sustainability and By-products Engineer}
+
+The eighth specialist is about everything the dairy industry produces
+other than milk: manure, whey, wastewater, and energy demand. For a long
+time these were considered nuisances, but they are increasingly being
+treated as both regulatory requirements and business opportunities.
+Buyers, export markets, and Indian environmental authorities are all
+asking for evidence that operations are run responsibly.
+
+\medskip
+
+The Sustainability and By-products Engineer explains how manure can be
+processed into biogas to offset the farm's energy bill and helps size a
+digester against the number of animals on the farm. It walks through how
+whey -- the watery by-product of cheese and paneer making -- can be
+converted into useful products instead of being dumped, and how dairy
+wastewater should be treated before release. It also covers efficiency
+on the input side: how to reduce water and electricity consumption in a
+plant, and how to begin tracking the carbon and water footprint of a
+product line.
+
+\section{Breeding and Reproduction Specialist}
+
+The ninth specialist closes the loop by going back to the beginning of
+the cycle: how cows are bred and how new calves are brought into the
+herd. The financial health of a dairy farm is extremely sensitive to
+breeding decisions. A cow that calves once a year is far more profitable
+than one that calves once every fifteen or eighteen months, and the
+difference between the two is almost always a matter of timing and
+protocol rather than biology.
+
+\medskip
+
+The Breeding and Reproduction Specialist helps the user manage this
+cycle. It explains how to spot when a cow is in heat, how to time
+artificial insemination for the best chance of conception, and what to do
+when a cow has been bred several times without becoming pregnant. It
+walks through the major milestones of pregnancy and how to prepare for a
+smooth calving. It also explains the warning signs of difficult births
+and clearly directs the user to call a veterinarian when the situation
+requires hands-on medical intervention.
+
+\section{Pulling the Specialists Together}
+
+Taken together, these nine specialists cover the entire arc of a dairy
+operation. They begin with the cow and her welfare, follow the milk
+through feeding, milking, cooling, transport, processing, testing,
+packaging, and finally close the cycle with sustainability and breeding.
+A user -- whether a farmer asking a single question, a student learning
+the field, or an entrepreneur designing a new product -- can drop into
+the specialist that matches their immediate concern, ask the question in
+their own words, and get back an answer in the voice of an expert who
+knows that part of the chain. The chat window also exposes the small
+interactive calculators where they apply, so the user can move smoothly
+between reading an explanation and getting a worked-out number for their
+own situation. This combination of focused expertise and light, on-demand
+tooling is what makes DairyBot different from a generic assistant.
+
+% =====================================================================
+\chapter{Evaluation and Results}\label{ch:eval}
+
+The earlier chapters described what DairyBot is meant to do and how each
+layer is built. This chapter shows how the assembled system actually
+behaves once a real user starts talking to it. Because the goal of the
+project is qualitative as much as quantitative -- the right specialist,
+the right source, the right language, the right safety boundary -- the
+evaluation reported here is structured around four small, focused tests
+rather than a single benchmark number. Each test targets one design claim
+made in the earlier chapters and reports what was observed when the claim
+was probed.
+
+\section{Evaluation Setup}
+
+All four tests were run on a single development laptop against the
+production build of the application, with the React 19 frontend served by
+Vite and the FastAPI backend running locally. The synthesis path used
+\texttt{llama-3.3-70b-versatile} on Groq with \texttt{gemini-1.5-flash}
+as the silent fallback, and \texttt{llama-3.1-8b-instant} for the
+lightweight tasks (follow-up rewriting and conversation titles). The
+retrieval path used Chroma for dense search with \texttt{rank\_bm25} as
+the lexical sidecar and \texttt{BAAI/bge-reranker-base} as the
+cross-encoder. Embeddings were computed locally with
+\texttt{BAAI/bge-large-en-v1.5}. The live-web path used the Tavily
+Search API with the dairy-domain allowlist configured. The same chat
+session was used throughout, so follow-up rewriting and per-conversation
+context behaved as they would for a real user.
+
+\medskip
+
+The four tests are:
+
+\begin{enumerate}[leftmargin=22pt,itemsep=4pt]
+\item \textbf{Pipeline trace.} Watch a single multi-turn conversation
+move through the router, retriever, reranker, and synthesis steps
+and confirm that each layer behaves the way Chapters~3 and~4 said it
+would.
+\item \textbf{Side-by-side comparison.} Send the same prompt to DairyBot
+and to a general-purpose chatbot in its default web-disabled mode,
+and compare the two responses on specificity, source-backedness,
+and India-relevance.
+\item \textbf{Citation and live-web check.} Trigger Deep Research on a
+regulation-sensitive query and inspect the references panel for
+invented links, expired links, and the relative ranking of Indian
+versus foreign sources.
+\item \textbf{Routing diagnostic.} Push deliberately ambiguous queries
+through the auto-router, track misroutes, and use those misroutes
+to tighten the keyword dictionaries and the embedding-router scope
+text.
+\end{enumerate}
+
+A short \textbf{latency profile} taken from the same session is reported
+at the end of the chapter so the reader can understand the cost of each
+layer.
+
+\section{Test 1: Pipeline Trace on a Multi-Turn Conversation}
+
+The first test follows a representative two-turn exchange end to end.
+With the auto-router enabled, the user types
+\emph{``can u tell me exact scientific parameters for pasteurization''}.
+The keyword pass of the router fires on the pasteurisation vocabulary
+and on the HTST and LTLT shorthand, which is enough to assign the
+question uniquely to the Dairy Process Engineer without falling through
+to the embedding pass. The hybrid retriever then runs in parallel: the
+dense side pulls passages on time--temperature processing curves, the
+BM25 side pulls passages mentioning specific clause numbers and standard
+recipes, and reciprocal rank fusion merges the two lists. The
+cross-encoder reranker promotes the two passages that match the question
+most directly, and the synthesis LLM writes a structured answer that
+leads with the standard 72\,$^\circ$C / 15\,s HTST and
+63\,$^\circ$C / 30\,min LTLT combinations, followed by short definitions
+of the $D$-value and the $z$-value relationship. The references panel
+populates with the corresponding research sources, each as a working
+clickable link.
+
+\medskip
+
+The user then sends a deliberately vague follow-up:
+\emph{``explain in more detail.''} On its own this message contains too
+little to retrieve anything useful. The follow-up rewriter detects the
+ambiguity, expands the message using the recent conversation as context
+into a self-contained question about HTST and LTLT temperature--time
+relationships, and routes the rewritten form. The user sees only their
+original short message on screen, but retrieval stays anchored on
+pasteurisation rather than drifting into unrelated chunks. Without the
+rewriter, the same follow-up was previously observed to retrieve
+cattle-shed architecture passages -- exactly the failure mode the
+rewriter was built to prevent.
+
+\medskip
+
+The pipeline trace confirms the behaviour described in earlier chapters:
+routing is decisive on the first turn, hybrid retrieval surfaces both
+regulation-shaped and meaning-shaped passages, the reranker sharpens the
+top of the list, and the follow-up rewriter keeps multi-turn
+conversations on topic without the user having to re-state context.
+
+\section{Test 2: Side-by-Side Comparison with a Generic LLM}
+
+The second test compares DairyBot directly against a general-purpose
+chatbot. Both systems were given the same prompt: help designing a small
+milk-packaging facility, choosing a filling machine, and obtaining
+indicative dimensions for a Tetra~Pak-style aseptic carton. The
+general-purpose chatbot, running in its default web-disabled mode,
+returned a fluent two-paragraph answer that named the right family of
+machines but attached no inline citations. DairyBot routed the question
+to the Packaging and Distribution Lead and returned a structured answer
+covering pack-format choice, indicative carton geometry for the common
+aseptic brick formats, a short comparison of two representative filling
+machines, and references that pointed both to Indian food-safety
+labelling rules and to publicly hosted technical material.
+
+\medskip
+
+The qualitative difference is summarised in Table~\ref{tab:sidebyside}.
+The headline finding is not that DairyBot's prose is more fluent -- both
+systems write reasonable English -- but that DairyBot's answer can
+actually be \emph{used}. Each claim is anchored to a source the user can
+open in one click, and the regulatory references are Indian rather than
+defaulted to a foreign authority.
+
+\begin{table}[h]
+\centering
+\caption{Qualitative comparison on the same packaging-design prompt.}
+\label{tab:sidebyside}
+\renewcommand{\arraystretch}{1.30}
+\footnotesize
+\begin{tabular}{p{3.4cm}p{4.6cm}p{5.4cm}}
+\toprule
+\textbf{Axis} & \textbf{Generic chatbot (default mode)} & \textbf{DairyBot (default mode)}\\
+\midrule
+Specificity
+  & Right family of machines named; no concrete dimensions or comparison.
+  & Concrete carton geometry for common aseptic brick formats; two filling machines compared.\\
+\addlinespace
+Source-backedness
+  & No inline citations; produced URLs not consistently resolvable.
+  & Each claim anchored to a passage in the references panel; every link resolves on click.\\
+\addlinespace
+India-relevance
+  & Defaults to foreign extension material and foreign regulatory framing.
+  & FSSAI labelling rules and Indian standards surface ahead of foreign sources.\\
+\addlinespace
+Safety boundary
+  & Will give clinical or compliance instructions without redirection.
+  & Vet-deferral and out-of-domain checks fire outside the LLM, so the boundary holds.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Test 3: Citation and Live-Web Behaviour}
+
+The third test specifically targets citation quality, because the single
+biggest weakness of generic chatbots in a domain like dairy is invented
+sources. Deep Research was enabled, the Tavily allowlist was loaded with
+the dairy-relevant domains listed in Chapter~\ref{ch:arch}, and a
+regulation-sensitive query about recent FSSAI dairy-packaging changes was
+sent through the live-web layer.
+
+\medskip
+
+The references panel was inspected on three criteria. First, every URL
+was opened to confirm it resolved to a real page rather than a 404 or a
+placeholder. Second, the originating domain of each link was checked
+against the allowlist to confirm the score penalty for off-allowlist
+domains was holding. Third, the ordering was inspected to confirm the
+Indian-source boost was placing FSSAI, NDDB, and similar regulators
+ahead of foreign material when both were available. In the observed run,
+all returned links were live, the top-ranked source was the regulator's
+own domain, and off-allowlist domains either did not appear or appeared
+near the bottom of the list. The same query without Deep Research, by
+contrast, returned only local-corpus material, which is the intended
+fallback behaviour when the live-web path is unavailable or disabled.
+
+\medskip
+
+This test establishes the operational gap between an open-web chatbot and
+a domain-specialised retrieval-augmented system with an allowlisted
+live-web layer: the chatbot will sometimes invent sources, while the
+specialised system will only ever surface sources it actually fetched.
+
+\section{Test 4: Routing Diagnostic and Targeted Fix}
+
+The fourth test deliberately probes the router, since misrouting is the
+most visible failure mode in a multi-specialist system. During this test
+a plant-side question about designing a cooling system for a milk plant
+was found to be routed to the Nutrition specialist instead of the Dairy
+Process Engineer, because the embedding pass latched onto the word
+``milk'' without recognising the engineering intent of the rest of the
+sentence.
+
+\medskip
+
+The diagnostic produced a concrete two-step fix. First, the keyword
+dictionaries were tightened: farm-side cooling phrases were added to the
+Cold Chain specialist's vocabulary, and plant-side cooling phrases
+(chiller plant, chilled water, cooling tower, glycol) were added to the
+Dairy Process Engineer's vocabulary. Second, the scope text that drives
+the embedding router was extended to include those keyword lists, and
+the embedding cache was invalidated so the router would rebuild its
+semantic index on the next start. After the fix, the same query routes
+correctly to the Dairy Process Engineer and the on-screen announcement
+line confirms the chosen specialist before the answer streams in.
+
+\medskip
+
+The point of reporting this test is not the specific bug, which is now
+closed, but the workflow it demonstrates: the router is auditable,
+misroutes are observable in the production UI, and the fix lives entirely
+in inspectable Python code rather than inside the language model.
+
+\section{Latency Profile}
+
+For an interactive chat experience the end-to-end first-token latency
+matters more than the wall-clock total. The latency on the test machine,
+taken from the running application's logging, breaks down roughly as
+follows: the follow-up rewriter, when it fires, adds a small fraction of
+a second; hybrid retrieval (the dense and lexical lookups together with
+their fusion) finishes in well under a quarter of a second; the
+cross-encoder rerank step is comparable; and the synthesis call
+dominates, typically between one and three seconds for an in-domain
+question depending on output length and any rate-limit backoff at the
+hosted endpoint. Post-processing -- citation deduplication, safety
+check, response shaping -- adds only a few milliseconds. Net, the first
+token of an in-domain answer arrives in roughly one to two seconds.
+
+\medskip
+
+Deep Research changes the picture in a predictable, visible way. The
+Tavily call (advanced search depth, allowlisted domains) typically
+dominates and pushes the end-to-end time into the tens of seconds. This
+is also why the UI actively communicates ``searching live web sources''
+during this path: the slower behaviour is part of the contract with the
+user, not a regression.
+
+\section{What the Tests Establish}
+
+Taken together, the four tests support three claims that the earlier
+chapters made about the system. First, routing and follow-up rewriting,
+in combination with the hybrid retriever and cross-encoder, produce
+focused, on-topic answers on real multi-turn conversations rather than
+drifting between specialists or losing context on short follow-ups.
+Second, the citation discipline holds end to end: nothing the user sees
+in the references panel was invented by the language model, and Indian
+regulatory sources are placed ahead of foreign material when both exist.
+Third, the latency profile is acceptable for an interactive chat on a
+single laptop-class machine, and the only slow path -- Deep Research --
+is the path where the user has explicitly traded latency for freshness.
+The combination of these three properties is what separates DairyBot
+from a generic chatbot wrapped around the same underlying language model.
+
+% =====================================================================
+\chapter{Conclusions and Future Work}\label{ch:concl}
+
+This closing chapter pulls together what the project actually delivered,
+where the system stops short, and the directions in which the work is
+most worth carrying forward.
+
+\section{Summary of Contributions}
+
+The central contribution of this project is a working, nine-specialist
+conversational assistant for the Indian dairy supply chain, built end to
+end from the corpus on disk to the chat window in the browser. The
+architecture is not a thin wrapper around a hosted language model; it is
+a deliberately layered system in which routing, retrieval, ranking, and
+safety all live in inspectable code, and the language model is used only
+for the final writing step on top of already-vetted passages.
+
+\medskip
+
+Within that overall contribution, six specific pieces of work deserve to
+be called out:
+
+\begin{enumerate}[leftmargin=22pt,itemsep=4pt]
+\item \textbf{A nine-specialist routing architecture} that mirrors the
+actual structure of the Indian dairy chain rather than the generic
+``one-chatbot-for-everything'' pattern. The router decides the
+specialist with a fast keyword pass and a meaning-based embedding
+pass, and the chosen specialist shapes every step that follows:
+retrieval bias, writing voice, references panel.
+\item \textbf{A layered retrieval pipeline} that combines a Chroma dense
+index with a BM25 lexical index, fuses the two with reciprocal rank
+fusion, and re-scores the top of the fused list with a cross-encoder
+reranker. A small follow-up rewriter sits in front of the pipeline
+and silently expands vague short messages so multi-turn
+conversations stay on topic.
+\item \textbf{A live-web layer} (Deep Research) built on an allowlisted
+Tavily search agent biased towards Indian regulatory sources, with
+two-way triggering: it fires automatically when the local corpus is
+uncertain, and it can also be requested explicitly from the input
+bar.
+\item \textbf{Honest citation handling}, with no fabricated URLs.
+Real-URL sources are placed ahead of local PDF chunks in the
+references panel; local chunks are clearly labelled; the
+deduplication rule is written so papers without a stable file name
+are still counted as distinct sources.
+\item \textbf{A safety perimeter that lives outside the language
+model}: a vet-deferral check redirects clinical animal-health
+questions to a registered veterinarian, and an out-of-domain handler
+frames non-dairy questions with a polite disclaimer before
+answering. Because both checks run in Python rather than inside the
+LLM prompt, they cannot be removed by prompt injection.
+\item \textbf{A polished, bilingual chat experience} with six built-in
+calculators for the quantitative decisions chat alone cannot
+replace, per-specialist colour theming, a Deep Research mode that
+visibly communicates ``searching live web sources'', and a
+self-aware meta-query handler so DairyBot can accurately answer
+questions about its own features.
+\end{enumerate}
+
+\section{Limitations}
+
+The system is honest about what it does not yet do.
+
+\medskip
+
+\textit{No long-running memory.} DairyBot is currently single-period: it
+remembers a conversation through follow-up rewriting but does not carry
+state across sessions. A use case like ``track my herd's somatic-cell
+count over six months'' needs storage and a per-user identity layer that
+the current build does not have.
+
+\medskip
+
+\textit{Cloud dependency on the inference path.} The synthesis LLMs
+(\texttt{llama-3.3-70b-versatile} and \texttt{llama-3.1-8b-instant} on
+Groq, with \texttt{gemini-1.5-flash} and \texttt{gemini-1.5-pro} as
+fallbacks), the vision pipeline (\texttt{pixtral-12b-2409} and
+\texttt{mistral-large-latest} on Mistral), and the voice transcription
+path (\texttt{whisper-large-v3-turbo} on Groq) all run as hosted
+services. The default deployment therefore requires an internet
+connection and valid API keys. The pipeline is structured so a
+self-hosted Ollama backend can replace the synthesis path with modest
+changes, but this has not yet been productionised.
+
+\medskip
+
+\textit{Corpus coverage is necessarily incomplete.} The local knowledge
+base does not contain every FSSAI gazette ever issued or every research
+paper ever published. The Deep Research path exists precisely to cover
+this gap, but it depends on a Tavily API key being configured; without
+it, very recent regulatory changes may not surface.
+
+\medskip
+
+\textit{Evaluation is qualitative.} The four tests in
+Chapter~\ref{ch:eval} exercise the system on real conversations and probe
+each design claim, but the report does not yet include a large-scale
+automated benchmark with held-out gold answers. Building such a benchmark
+for Indian dairy is itself a non-trivial task and is flagged below as
+future work.
+
+\section{Future Work}
+
+Several directions are worth pursuing, in roughly increasing order of
+effort.
+
+\medskip
+
+\textit{Multi-period memory} would let DairyBot track a user's herd,
+ration plan, or plant over weeks and months, so the bot can give
+context-aware suggestions that build on prior conversations rather than
+starting from scratch each time.
+
+\medskip
+
+\textit{Native voice mode} would close the loop on the existing Whisper
+transcription path by adding spoken responses, which matters in parlour
+and field settings where typing on a phone is impractical.
+\textit{On-device vision inference} would let the image branch run
+without a network round-trip, important for label-compliance checks and
+visual cattle-health screening in locations with intermittent
+connectivity. A \textit{mobile, offline-first build} would extend the
+same idea to the whole application.
+
+\medskip
+
+\textit{Deeper integration with Indian cooperative back-ends} would let
+live telemetry -- bulk-milk-cooler temperatures, somatic-cell-count
+readings, procurement timestamps -- flow into DairyBot, so a procurement
+officer's question can be answered against the actual numbers from their
+own collection centre rather than only against general guidance.
+
+\medskip
+
+A \textit{vet-in-the-loop} mode would extend the safety perimeter beyond
+redirection: when the safety classifier flags a question as clinically
+high-risk, the question is routed to a registered veterinarian for live
+human review, with DairyBot acting as the context layer rather than the
+decision layer.
+
+\medskip
+
+Finally, a \textit{public benchmark of Indian-dairy questions with
+curated gold answers} would convert the qualitative tests in
+Chapter~\ref{ch:eval} into a reproducible numeric evaluation. Such a
+benchmark would also be useful to the wider community building
+agricultural AI tools.
+
+\section{Closing Note}
+
+The longer-term ambition behind DairyBot is for it to function as an
+information-utility layer for the Indian dairy chain, the same way map
+software has become an invisible substrate of logistics: not the headline
+feature of any single product, but a dependable, source-backed reference
+room that anyone in the chain -- from a smallholder farmer to a young
+entrepreneur to a cooperative procurement officer -- can ask in their
+own language and trust to point them at the right document. The system in
+its current form is a useful first step in that direction. The
+contribution of this report is to show that such a system can be built,
+can be made auditable end to end, and can be kept honest about both what
+it knows and what it does not.
+
+% =====================================================================
+\appendix
+\chapter{Configuration and Tunables}
+
+Selected environment variables and their effect on the running system.
+The full list lives in \texttt{.env.example} in the repository.
+
+\begin{table}[h]
+\centering
+\caption{Selected environment variables and defaults.}
+\renewcommand{\arraystretch}{1.20}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Variable} & \textbf{Default} & \textbf{Effect}\\
+\midrule
+\texttt{LACTARA\_BM25}      & 1   & Disable BM25 lexical retriever ($=$0).\\
+\texttt{LACTARA\_RERANK}    & 1   & Disable cross-encoder reranker ($=$0).\\
+\texttt{LACTARA\_DENSE\_K}  & 12  & Top-$k$ from dense retriever.\\
+\texttt{LACTARA\_BM25\_K}   & 12  & Top-$k$ from BM25 retriever.\\
+\texttt{LACTARA\_RERANK\_N} & 16  & Number of fused candidates fed to reranker.\\
+\texttt{TAVILY\_API\_KEY}   & ,, & Enables Deep Research; without it the live-web path is disabled.\\
+\texttt{GROQ\_API\_KEY}     & ,, & Required for \texttt{llama-3.3-70b-versatile}, \texttt{llama-3.1-8b-instant}, and \texttt{whisper-large-v3-turbo}.\\
+\texttt{MISTRAL\_API\_KEY}  & ,, & Required for the vision branch (\texttt{pixtral-12b-2409} $\to$ \texttt{mistral-large-latest}).\\
+\texttt{GOOGLE\_API\_KEY}   & ,, & Required for the Gemini fallback (\texttt{gemini-1.5-flash}, \texttt{gemini-1.5-pro}).\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Built-in Calculators}
+
+The six interactive calculators that ship with DairyBot, with the
+specialist each calculator naturally pairs with. Full input schemas live
+in \texttt{calculators/registry.py} in the repository.
+
+\begin{table}[h]
+\centering
+\caption{Built-in calculators and their primary specialists.}
+\renewcommand{\arraystretch}{1.20}
+\small
+\begin{tabular}{p{4.0cm}cp{6.5cm}}
+\toprule
+\textbf{Calculator} & \textbf{Specialist} & \textbf{Purpose}\\
+\midrule
+Feed Ration Balancer        & B & Dry-matter intake, crude protein, and metabolisable energy for a lactating cow.\\
+Pasteurisation Equivalence  & E & $D$/$z$ math, log-reduction, time-temperature equivalence.\\
+SCC Interpreter             & C & Maps a somatic-cell-count value to a mastitis severity band.\\
+Cold-Chain Breach Risk      & D & Microbial growth as a function of temperature $\times$ time.\\
+Adulteration Test Selector  & F & Symptom-to-confirmatory-test recommendation.\\
+CIP Cycle Planner           & E & Five-step cleaning cycle scaled by soil load and line size.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\bibitem{nddb} National Dairy Development Board. \emph{Annual Report
+and Statistical Compendium of Indian Dairy.} NDDB, Anand, 2023.
+
+\bibitem{fssai} Food Safety \& Standards Authority of India.
+\emph{FSSAI Food Safety and Standards (Food Products Standards and
+Food Additives) Regulations, with subsequent amendments.}
+fssai.gov.in.
+
+\bibitem{bis1479} Bureau of Indian Standards. \emph{IS 1479: Methods
+of Test for Dairy Industry.} BIS, New Delhi.
+
+\bibitem{codex} Codex Alimentarius Commission. \emph{Codex Standard
+for Milk and Milk Products (CXS 281).} FAO/WHO, Rome.
+
+\bibitem{tetrapak} G. Bylund. \emph{Tetra Pak Dairy Processing
+Handbook.} Tetra Pak Processing Systems, Lund, 1995 (and subsequent
+editions).
+
+\bibitem{fao} Food and Agriculture Organization of the United
+Nations. \emph{Dairy Development for the Resource Poor.} FAO, Rome.
+
+\bibitem{nrc2001} National Research Council. \emph{Nutrient
+Requirements of Dairy Cattle.} 7th rev.\ ed.,
+National Academies Press, Washington DC, 2001.
+
+\bibitem{lewis} R.\ A.\ Belyea, F.\ A.\ Martz, and S.\ Rajagopal.
+\emph{Dairy Production Reference Manual.} University Extension,
+1990s editions; comparable Indian extension references include the
+NDRI Karnal training manuals.
+
+\bibitem{flashattention} T.\ Dao, D.\ Y.\ Fu, S.\ Ermon, A.\ Rudra,
+and C.\ R\'e. ``FlashAttention: Fast and Memory-Efficient Exact
+Attention with IO-Awareness.'' \emph{Advances in Neural Information
+Processing Systems (NeurIPS)}, 2022.
+
+\bibitem{lewis2020} P.\ Lewis et al. ``Retrieval-Augmented Generation
+for Knowledge-Intensive NLP Tasks.'' \emph{NeurIPS}, 2020.
+
+\bibitem{bge} J.\ Xiao et al. ``C-Pack: Packaged Resources to
+Advance General Chinese Embedding.'' BAAI, 2023.
+
+\bibitem{bm25} S.\ E.\ Robertson, S.\ Walker, S.\ Jones, M.\ M.
+Hancock-Beaulieu, and M.\ Gatford. ``Okapi at TREC-3.''
+\emph{Proceedings of TREC-3}, 1994.
+
+\bibitem{rrf} G.\ V.\ Cormack, C.\ L.\ A.\ Clarke, and S.\ B\"uttcher.
+``Reciprocal Rank Fusion outperforms Condorcet and individual rank
+learning methods.'' \emph{SIGIR}, 2009.
+
+\bibitem{chroma} Chroma. \emph{Chroma: the open-source AI application
+database.} \url{https://www.trychroma.com}.
+
+\bibitem{groq} Groq Inc. \emph{Groq LPU Inference API.}
+\url{https://console.groq.com}.
+
+\bibitem{tavily} Tavily. \emph{Tavily Search API for AI Agents.}
+\url{https://tavily.com}.
+
+\bibitem{cpcb} Central Pollution Control Board. \emph{Effluent
+Discharge Standards for the Dairy Industry.} CPCB, New Delhi.
+
+\bibitem{wikipedia} Wikipedia contributors. \emph{Wikipedia, the
+free encyclopedia.} \url{https://en.wikipedia.org}.
+
+\bibitem{europepmc} Europe PMC. \emph{Europe PubMed Central.}
+\url{https://europepmc.org}.
+
+\end{thebibliography}
+
+\end{document}

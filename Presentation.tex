@@ -1,0 +1,534 @@
+% =====================================================================
+%  DairyBot -- Dual Degree Project Presentation (Beamer)
+%  13 slides, 16:9, palette matched to the report.
+%  Compile: pdflatex Presentation.tex (run twice for navigation)
+% =====================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+%----------------------------- packages ------------------------------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+%-------------------------- colour palette ---------------------------
+\definecolor{NavyBlue}{HTML}{1F3A6E}
+\definecolor{DairyBlue}{HTML}{2E7DA0}
+\definecolor{Pasture}{HTML}{6B8E4E}
+\definecolor{Slate}{HTML}{4A6379}
+\definecolor{Gold}{HTML}{D4A24C}
+\definecolor{Barn}{HTML}{A0522D}
+
+%-------------------------- beamer styling ---------------------------
+\usetheme{Madrid}
+\usecolortheme{default}
+\useinnertheme{circles}
+\useoutertheme{infolines}
+
+\setbeamercolor{structure}{fg=NavyBlue}
+\setbeamercolor{title}{fg=white,bg=NavyBlue}
+\setbeamercolor{frametitle}{fg=white,bg=NavyBlue}
+\setbeamercolor{titlelike}{fg=white,bg=NavyBlue}
+\setbeamercolor{author in head/foot}{fg=white,bg=NavyBlue}
+\setbeamercolor{title in head/foot}{fg=white,bg=DairyBlue}
+\setbeamercolor{date in head/foot}{fg=white,bg=NavyBlue}
+\setbeamercolor{section in head/foot}{fg=white,bg=DairyBlue}
+\setbeamercolor{subsection in head/foot}{fg=white,bg=DairyBlue}
+\setbeamercolor{block title}{fg=white,bg=DairyBlue}
+\setbeamercolor{block body}{bg=DairyBlue!10}
+\setbeamercolor{alerted text}{fg=Barn}
+\setbeamercolor{example text}{fg=Pasture}
+\setbeamercolor{itemize item}{fg=NavyBlue}
+\setbeamercolor{itemize subitem}{fg=DairyBlue}
+\setbeamercolor{enumerate item}{fg=NavyBlue}
+
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamerfont{title}{series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+
+% Tighter spacing on slides without using enumitem (which recurses with beamer)
+\setbeamertemplate{itemize/enumerate body begin}{\small}
+\setbeamertemplate{itemize/enumerate subbody begin}{\footnotesize}
+
+%---------------------------- meta -----------------------------------
+\title[DairyBot]{DairyBot}
+\subtitle{A Multi-Specialist Retrieval-Augmented Conversational\\
+Assistant for the Indian Dairy Supply Chain}
+\author[D.V.\ Jawkhede]{Divyesh V.\ Jawkhede \\ \scriptsize Roll No.\ 22AG36027}
+\institute[IIT KGP]{Dual Degree in Agricultural and Food Engineering\\
+\textbf{Supervisor:}\ Prof.\ Brajesh Kumar Panda\\
+Indian Institute of Technology Kharagpur}
+\date{Spring 2025--26}
+
+% =====================================================================
+\begin{document}
+
+% ====================== SLIDE 1: Title ===============================
+\begin{frame}[plain]
+  \titlepage
+  \begin{center}
+    \includegraphics[width=2.0cm]{iit_kgp_logo.png}
+  \end{center}
+\end{frame}
+
+% ====================== SLIDE 2: The Problem =========================
+\begin{frame}{The Problem: Information Friction in Indian Dairy}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\linewidth}
+\begin{block}{India in numbers}
+\begin{itemize}
+  \item World's \textbf{largest milk producer} -- $\sim$25\% of global output
+  \item $\sim$\textbf{5\% of national GDP}, tens of millions of livelihoods
+  \item Median dairy farmer owns \textbf{fewer than 5 animals}
+  \item Twice-a-day cooperative aggregation is the connective tissue
+\end{itemize}
+\end{block}
+
+\column{0.5\linewidth}
+\begin{block}{The bottleneck is access, not knowledge}
+\begin{itemize}
+  \item Knowledge \emph{exists}: FSSAI, BIS, NDDB, ICAR, NDRI, Codex, FAO, peer-reviewed papers
+  \item But it is \textbf{scattered, paywalled, and unread}
+  \item A farmer at 6 AM cannot reach a vet
+  \item An entrepreneur cannot read 50-page bulletins before placing an order
+  \item A cooperative officer cannot cross-check four PDFs in real time
+\end{itemize}
+\end{block}
+\end{columns}
+
+\vspace{4pt}
+\begin{center}
+\textcolor{NavyBlue}{\textbf{$\Rightarrow$ The cost shows up daily as preventable losses across the chain.}}
+\end{center}
+\end{frame}
+
+% ====================== SLIDE 3: Why Generic AI Falls Short ==========
+\begin{frame}{Why Generic AI Falls Short -- and Our Response}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\linewidth}
+\textcolor{Barn}{\textbf{Four limitations of generic chatbots}}
+\begin{enumerate}
+  \item \textbf{Not current.}\;\; Only know what was in training data; blind to new regulations.
+  \item \textbf{Invented sources.}\;\; Produce plausible-looking links that 404 on click.
+  \item \textbf{Foreign framing.}\;\; Default to USDA / EU norms instead of FSSAI / BIS.
+  \item \textbf{No safety boundary.}\;\; Will prescribe medicines and dosages a vet should call.
+\end{enumerate}
+
+\column{0.48\linewidth}
+\textcolor{Pasture}{\textbf{Four design principles in DairyBot}}
+\begin{enumerate}
+  \item \textbf{Currency by retrieval}, not by training -- curated corpus + restricted live web.
+  \item \textbf{Honest, verifiable citations} -- every link is real; if no source, no source shown.
+  \item \textbf{India-anchored framing} -- Indian regulators always at the top of the trusted list.
+  \item \textbf{Safety perimeter outside the model} -- vet-deferral enforced in code, not prompt.
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% ====================== SLIDE 4: DairyBot Approach ===================
+\begin{frame}{DairyBot: The Approach in One Slide}
+\begin{block}{Core idea}
+DairyBot is not one chatbot. It is \textbf{nine connected specialists}, one for each stage of the
+Indian dairy supply chain. A small router decides which specialist answers, a
+retrieval-augmented pipeline backs every answer with a real source, and the language model
+writes only on top of vetted passages.
+\end{block}
+
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\linewidth}
+\textbf{What the user gets}
+\begin{itemize}
+  \item A specialist tone for every question
+  \item Clickable, real-document citations
+  \item Indian regulators surfaced first
+  \item English and Hindi end-to-end
+  \item Six built-in calculators for the quantitative decisions chat alone cannot replace
+\end{itemize}
+
+\column{0.5\linewidth}
+\textbf{How it stays honest}
+\begin{itemize}
+  \item Hybrid retrieval (dense + lexical) over a curated corpus
+  \item Cross-encoder reranks the top hits
+  \item Deep Research adds a restricted live-web layer when needed
+  \item Vet-deferral and out-of-domain checks live \emph{outside} the LLM
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ====================== SLIDE 5: Dairy Chain + Specialists ===========
+\begin{frame}{The Indian Dairy Chain in Nine Stages}
+\begin{center}
+\begin{tikzpicture}[
+  font=\scriptsize,
+  stage/.style={draw=DairyBlue, rounded corners=4pt, fill=DairyBlue!12,
+                minimum width=2.0cm, minimum height=0.85cm, align=center,
+                line width=0.5pt},
+  loop/.style={draw=Gold!90!black, rounded corners=4pt, fill=Gold!18,
+               minimum width=2.0cm, minimum height=0.85cm, align=center,
+               line width=0.5pt},
+  byprod/.style={draw=Pasture, rounded corners=4pt, fill=Pasture!14,
+                 minimum width=2.0cm, minimum height=0.85cm, align=center,
+                 line width=0.5pt},
+  arr/.style={->,>=Stealth,thick,NavyBlue!75},
+  loopa/.style={->,>=Stealth,thick,Gold!85,dashed}
+]
+% top row
+\node[loop]  (breed) {Breeding \&\\Reproduction};
+\node[stage, right=4mm of breed] (herd)  {Herd \&\\Welfare};
+\node[stage, right=4mm of herd]  (nutr)  {Nutrition \&\\Fodder};
+\node[stage, right=4mm of nutr]  (milk)  {Milking \&\\Hygiene};
+\node[stage, right=4mm of milk]  (cold)  {Cold Chain\\\& Logistics};
+% bottom row
+\node[stage, below=8mm of cold] (proc)  {Dairy\\Process};
+\node[stage, left=4mm of proc]  (qual)  {Quality \&\\Food Safety};
+\node[stage, left=4mm of qual]  (pack)  {Packaging \&\\Distribution};
+\node[byprod, left=4mm of pack] (sust)  {Sustainability\\\& By-products};
+% arrows
+\draw[arr] (breed) -- (herd);
+\draw[arr] (herd)  -- (nutr);
+\draw[arr] (nutr)  -- (milk);
+\draw[arr] (milk)  -- (cold);
+\draw[arr] (cold)  -- (proc);
+\draw[arr] (proc)  -- (qual);
+\draw[arr] (qual)  -- (pack);
+\draw[arr] (pack)  -- (sust);
+\draw[loopa] (sust.west) .. controls +(-1.4,0.4) and +(-1.4,-0.4) .. (breed.west);
+\end{tikzpicture}
+\end{center}
+
+\vspace{4pt}
+\small
+The nine stages map directly onto how the industry hires its people, how regulators publish
+their standards, and how entrepreneurs scope their ventures. Treating them as one bucket
+forces a chatbot to answer milking and packaging questions in the same voice -- exactly the
+limitation generic chatbots already suffer from. \textbf{Each stage gets its own specialist}
+with its own keyword vocabulary, its own retrieval bias, and its own tone.
+\end{frame}
+
+% ====================== SLIDE 6: Three-Tier Architecture =============
+\begin{frame}{System Architecture: Three Tiers}
+\begin{center}
+\begin{tikzpicture}[
+  font=\scriptsize,
+  tier/.style={draw=NavyBlue, rounded corners=6pt, fill=NavyBlue!8,
+               minimum width=12cm, minimum height=1.5cm, align=center,
+               line width=0.5pt},
+  ml/.style={draw=DairyBlue, rounded corners=6pt, fill=DairyBlue!12,
+             minimum width=12cm, minimum height=1.85cm, align=center,
+             line width=0.5pt}
+]
+\node[tier] (browser)
+  {\textbf{Browser tier} (single-page application)\\[2pt]
+   React 19 $\cdot$ Vite $\cdot$ Tailwind CSS $\cdot$ Framer Motion\\
+   Markdown via \texttt{marked}, sanitised through \texttt{DOMPurify}};
+\node[tier, below=4mm of browser] (api)
+  {\textbf{Application tier} (Python backend)\\[2pt]
+   FastAPI $\cdot$ Pydantic $\cdot$ CORS $\cdot$ LangChain orchestration\\
+   Endpoints: \texttt{/chat}, \texttt{/calculate}, \texttt{/transcribe}, \texttt{/summarize}};
+\node[ml, below=4mm of api] (data)
+  {\textbf{Data and model tier}\\[2pt]
+   Chroma vector store $\cdot$ \texttt{rank\_bm25} sidecar $\cdot$ \texttt{bge-large-en-v1.5} embeddings\\
+   Synthesis: \texttt{llama-3.3-70b-versatile} (Groq) $\to$ \texttt{gemini-1.5-flash} fallback\\
+   Vision: \texttt{pixtral-12b-2409} $\cdot$ Voice: \texttt{whisper-large-v3-turbo} $\cdot$ Live web: Tavily};
+\draw[->,>=Stealth,thick,NavyBlue!75] (browser.south) -- node[right,xshift=2pt] {\scriptsize HTTP / JSON} (api.north);
+\draw[->,>=Stealth,thick,NavyBlue!75] (api.south) -- node[right,xshift=2pt] {\scriptsize Python calls} (data.north);
+\end{tikzpicture}
+\end{center}
+
+\vspace{2pt}
+\footnotesize
+\textcolor{NavyBlue}{\textbf{Headline:}} no single black-box model does the heavy lifting. Routing,
+retrieval, fusion, reranking, and safety all live in inspectable code; the LLM writes only on
+already-vetted passages, and every layer is swappable.
+\end{frame}
+
+% ====================== SLIDE 7: Models of Record ====================
+\begin{frame}{Models of Record (exact identifiers used in this build)}
+\centering
+\renewcommand{\arraystretch}{1.20}
+\footnotesize
+\begin{tabular}{p{4.0cm}p{5.0cm}p{4.6cm}}
+\toprule
+\textbf{Role} & \textbf{Model identifier} & \textbf{Provider}\\
+\midrule
+Long-form synthesis            & \texttt{llama-3.3-70b-versatile} & Groq (LPU inference API)\\
+Lightweight synthesis          & \texttt{llama-3.1-8b-instant}    & Groq (LPU inference API)\\
+Text fallback                  & \texttt{gemini-1.5-flash}        & Google (Generative AI API)\\
+Vision-capable fallback        & \texttt{gemini-1.5-pro}          & Google (Generative AI API)\\
+Vision describe                & \texttt{pixtral-12b-2409}        & Mistral (Mistral API)\\
+Vision refine                  & \texttt{mistral-large-latest}    & Mistral (Mistral API)\\
+Voice transcription            & \texttt{whisper-large-v3-turbo}  & Groq (audio endpoint)\\
+Dense embeddings               & \texttt{BAAI/bge-large-en-v1.5}  & Local (HuggingFace)\\
+Cross-encoder rerank           & \texttt{BAAI/bge-reranker-base}  & Local (HuggingFace)\\
+Lexical retrieval              & BM25 (Okapi, RRF $k{=}60$)        & Local (\texttt{rank\_bm25})\\
+Live-web search                & Tavily Search API (allowlisted)   & Tavily\\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\footnotesize
+\textcolor{NavyBlue}{\textbf{Why pin exact IDs:}} hosted-model identifiers churn; this is the
+reproducibility record of what was actually run during the project.
+\end{frame}
+
+% ====================== SLIDE 8: Six-Step Pipeline ===================
+\begin{frame}{The Six-Step Request Pipeline}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\linewidth}
+\begin{center}
+\begin{tikzpicture}[
+  font=\tiny,
+  block/.style={draw=NavyBlue, rounded corners=3pt, fill=NavyBlue!8,
+                minimum width=4.4cm, minimum height=0.65cm, align=center,
+                line width=0.4pt},
+  pivot/.style={draw=DairyBlue, rounded corners=3pt, fill=DairyBlue!14,
+                minimum width=4.4cm, minimum height=0.65cm, align=center,
+                line width=0.5pt},
+  side/.style={draw=Pasture, rounded corners=3pt, fill=Pasture!12,
+               minimum width=2.6cm, minimum height=0.65cm, align=center,
+               line width=0.4pt},
+  arr/.style={->,>=Stealth,thick,NavyBlue!75},
+  optarr/.style={->,>=Stealth,thick,Pasture!85,dashed}
+]
+\node[pivot] (q) {User question (text / voice / image)};
+\node[block, below=2mm of q] (route) {1. Route (keyword + embedding)};
+\node[block, below=2mm of route] (search) {2. Hybrid retrieval (Chroma + BM25 + RRF)};
+\node[side, right=4mm of search] (web) {3. Deep Search\\(Tavily)};
+\node[block, below=2mm of search] (rerank) {4. Cross-encoder rerank};
+\node[pivot, below=2mm of rerank] (write) {5. Synthesis LLM};
+\node[block, below=2mm of write] (safety) {6. Safety check + citations};
+\node[pivot, below=2mm of safety] (out) {Final answer + references};
+
+\draw[arr] (q) -- (route);
+\draw[arr] (route) -- (search);
+\draw[optarr] (search.east) -- (web.west);
+\draw[optarr] (web.south) |- (rerank.east);
+\draw[arr] (search) -- (rerank);
+\draw[arr] (rerank) -- (write);
+\draw[arr] (write) -- (safety);
+\draw[arr] (safety) -- (out);
+\end{tikzpicture}
+\end{center}
+
+\column{0.42\linewidth}
+\footnotesize
+\begin{enumerate}
+  \item \textbf{Route}\;\;Pick the right specialist (fast keyword pass, then embedding pass).
+  \item \textbf{Hybrid retrieval}\;\;Dense + BM25 in parallel, fused with reciprocal rank fusion.
+  \item \textbf{Deep Search} \emph{(optional)}\;\;Tavily live web on an allowlist of dairy domains.
+  \item \textbf{Rerank}\;\;Cross-encoder re-scores top candidates.
+  \item \textbf{Synthesise}\;\;LLM writes the answer in the active specialist's voice.
+  \item \textbf{Safety + cite}\;\;Vet-deferral, dedup, real clickable URLs.
+\end{enumerate}
+
+\vspace{4pt}
+\textcolor{DairyBlue}{\textbf{Solid arrows}} = default in-corpus path.\\
+\textcolor{Pasture}{\textbf{Dashed arrows}} = optional Deep Research path.
+\end{columns}
+\end{frame}
+
+% ====================== SLIDE 9: Inside the Pipeline =================
+\begin{frame}{Inside the Pipeline}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\linewidth}
+\begin{block}{Routing \& follow-up rewriting}
+\footnotesize
+\begin{itemize}
+  \item Pass 1: keyword check against per-specialist dictionaries
+  \item Pass 2: embedding similarity against specialist scope text (\texttt{bge-large-en-v1.5})
+  \item Vague follow-ups (``explain more'') are rewritten by \texttt{llama-3.1-8b-instant} into self-contained queries before retrieval
+\end{itemize}
+\end{block}
+
+\begin{block}{Hybrid retrieval}
+\footnotesize
+\begin{itemize}
+  \item \textbf{Dense}\;Chroma cosine over BGE embeddings, top-12
+  \item \textbf{Lexical}\;BM25 (\texttt{rank\_bm25}), top-12
+  \item \textbf{Fusion}\;RRF with $k{=}60$ -- robust to scoring scales
+\end{itemize}
+\end{block}
+
+\column{0.5\linewidth}
+\begin{block}{Cross-encoder rerank}
+\footnotesize
+\begin{itemize}
+  \item \texttt{bge-reranker-base} reads (query, passage) pairs and re-scores
+  \item \emph{Single biggest quality lever} in the pipeline
+  \item Optional in low-resource deployments
+\end{itemize}
+\end{block}
+
+\begin{block}{Synthesis}
+\footnotesize
+\begin{itemize}
+  \item Primary: \texttt{llama-3.3-70b-versatile} on Groq, $T{=}0.3$, streaming
+  \item Silent fallback: \texttt{gemini-1.5-flash} when Groq is rate-limited
+  \item Cheap auxiliary tasks: \texttt{llama-3.1-8b-instant}
+  \item Prompt: lead with useful info, never invent a source
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% ====================== SLIDE 10: Deep Research + Safety + MM ========
+\begin{frame}{Deep Research, Safety, and Multimodal}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\linewidth}
+\begin{block}{Deep Research (live web)}
+\footnotesize
+\begin{itemize}
+  \item Triggered \emph{automatically} when local-corpus confidence is low \textbf{or} on demand via the Deep Research button
+  \item Tavily Search API restricted to an \textbf{allowlist}: FSSAI, NDDB, ICAR, NDRI, BIS, FAO, Codex, Europe~PMC, Wikipedia
+  \item \textbf{Indian-source boost}: regulators outrank foreign extension material when both are available
+  \item Web sources merge into the references panel \emph{ahead of} local-corpus sources
+\end{itemize}
+\end{block}
+
+\column{0.5\linewidth}
+\begin{block}{Safety \& out-of-domain}
+\footnotesize
+\begin{itemize}
+  \item Vet-deferral fires \emph{outside the LLM}: clinical animal-health questions are tagged with a clear ``see a registered vet'' note
+  \item Out-of-domain queries open with a polite disclaimer before answering
+  \item Both checks are immune to prompt injection
+\end{itemize}
+\end{block}
+
+\begin{block}{Multimodal input}
+\footnotesize
+\begin{itemize}
+  \item \textbf{Image}: \texttt{pixtral-12b-2409} describes $\to$ \texttt{mistral-large-latest} refines $\to$ regular text pipeline
+  \item \textbf{Voice}: \texttt{whisper-large-v3-turbo} transcribes $\to$ regular text pipeline
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% ====================== SLIDE 11: User Experience ====================
+\begin{frame}{The User Experience}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\linewidth}
+\textbf{Three-pane layout}
+\begin{itemize}
+  \item \textbf{Sidebar (L)}\;\;chat history, saved messages, language switch, dark mode
+  \item \textbf{Chat (centre)}\;\;specialist replies with action buttons, follow-up suggestions, streaming typing indicator
+  \item \textbf{References (R)}\;\;every source clickable, badged by type (regulatory / research / extension / encyclopedia)
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Per-specialist theming}\;\;the chat window animates between colour palettes when the router switches specialists, giving the user an unspoken visual cue.
+
+\column{0.45\linewidth}
+\textbf{Built-in calculators (six)}
+\begin{itemize}\footnotesize
+  \item Feed Ration Balancer (Nutrition)
+  \item Pasteurisation Equivalence (Process)
+  \item SCC Interpreter (Milking \& Hygiene)
+  \item Cold-Chain Breach Risk (Cold Chain)
+  \item Adulteration Test Selector (Quality)
+  \item CIP Cycle Planner (Process)
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Bilingual end-to-end}
+\begin{itemize}\footnotesize
+  \item Landing page, labels, and chat in EN / HI
+  \item Hindi questions are translated to EN before search and translated back before display
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ====================== SLIDE 12: Evaluation =========================
+\begin{frame}{Evaluation: Four Tests + Side-by-Side Comparison}
+\textbf{Setup.} Production build on a laptop. \texttt{llama-3.3-70b-versatile} (Groq) for
+synthesis, \texttt{gemini-1.5-flash} fallback, full hybrid retrieval + cross-encoder rerank,
+Tavily live web with allowlist.
+
+\vspace{2pt}
+\textbf{Tests:}\;
+\textbf{(1)} Pipeline trace on a multi-turn conversation.\;
+\textbf{(2)} Side-by-side vs.\ a generic chatbot.\;
+\textbf{(3)} Citation \& live-web check on a regulation-sensitive query.\;
+\textbf{(4)} Routing diagnostic with a deliberate misroute.
+
+\vspace{6pt}
+\centering
+\renewcommand{\arraystretch}{1.20}
+\scriptsize
+\begin{tabular}{p{2.6cm}p{4.6cm}p{5.6cm}}
+\toprule
+\textbf{Axis} & \textbf{Generic chatbot (default mode)} & \textbf{DairyBot (default mode)}\\
+\midrule
+Specificity        & Right family of machines named; no concrete dimensions or comparison.
+                   & Concrete carton geometry; two filling machines compared.\\
+\addlinespace
+Source-backedness  & No inline citations; produced URLs not consistently resolvable.
+                   & Each claim anchored to a passage; every link resolves on click.\\
+\addlinespace
+India-relevance    & Defaults to foreign extension material and foreign regulatory framing.
+                   & FSSAI labelling rules and Indian standards surface ahead of foreign sources.\\
+\addlinespace
+Safety boundary    & Will give clinical or compliance instructions without redirection.
+                   & Vet-deferral and out-of-domain checks fire outside the LLM.\\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\footnotesize
+\textcolor{NavyBlue}{\textbf{Latency:}} in-corpus first token in $\sim$1--2\,s; Deep Research
+pushes end-to-end into the tens of seconds (visibly communicated in the UI).
+\end{frame}
+
+% ====================== SLIDE 13: Conclusions / Future / Thanks ======
+\begin{frame}{Conclusions, Limitations, and Future Work}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\linewidth}
+\begin{block}{Contributions}
+\footnotesize
+\begin{enumerate}
+  \item Nine-specialist routing architecture mirroring the Indian dairy chain
+  \item Layered RAG pipeline: Chroma dense + BM25 + RRF + cross-encoder rerank + follow-up rewriter
+  \item Allowlisted live-web layer with Indian-source boost
+  \item Honest, deduplicated, real-URL citations
+  \item Safety perimeter \emph{outside} the LLM (vet-deferral, OOD)
+  \item Bilingual chat UI with six calculators and per-specialist theming
+\end{enumerate}
+\end{block}
+
+\column{0.5\linewidth}
+\begin{block}{Limitations}
+\footnotesize
+\begin{itemize}
+  \item Single-period -- no cross-session memory yet
+  \item Cloud dependency on hosted LLMs / vision / voice
+  \item Corpus coverage incomplete -- Deep Research closes the gap
+  \item Evaluation is qualitative -- no large-scale benchmark yet
+\end{itemize}
+\end{block}
+
+\begin{block}{Future work}
+\footnotesize
+\begin{itemize}
+  \item Multi-period memory (track herd / ration / plant over weeks)
+  \item Native voice mode \& on-device vision; mobile offline-first
+  \item Cooperative back-end integration (live BMC / SCC telemetry)
+  \item Vet-in-the-loop for high-risk clinical queries
+  \item Public Indian-dairy benchmark with curated gold answers
+\end{itemize}
+\end{block}
+\end{columns}
+
+\vspace{6pt}
+\centering
+\Large\textcolor{NavyBlue}{\textbf{Thank you. Questions?}}
+\end{frame}
+
+\end{document}

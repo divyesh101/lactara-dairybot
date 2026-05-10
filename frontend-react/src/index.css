@@ -1,0 +1,711 @@
+@import "tailwindcss";
+
+/* =========================================================================
+   v2 design tokens — semantic colors + spacing exposed to Tailwind 4
+   The legacy `html.dark` block at the bottom is preserved so components
+   that haven't migrated yet keep working. New components use the tokens.
+   ========================================================================= */
+
+@theme {
+  /* Brand — dairy "milk + sky" palette.
+     Primary is a calm milk-pail blue evoking stainless-steel dairy
+     plant + clear morning sky; pasture green is the eco accent. */
+  --color-brand-primary: #2E7DA0;
+  --color-brand-hover:   #1F5D7C;
+  --color-brand-soft:    #E5F0F6;
+
+  /* Accent — pasture green for natural / eco moments */
+  --color-accent:        #6B8E4E;
+  --color-accent-hover:  #547139;
+
+  /* Surfaces — pristine milk-white chrome */
+  --color-bg-primary:    #F8FBFD;
+  --color-bg-elevated:   #FFFFFF;
+  --color-bg-tinted:     #EAF2F8;
+
+  /* Ink — deep navy-grey on white (WCAG AA on every surface above) */
+  --color-ink-primary:   #1F3344;
+  --color-ink-secondary: #4A6379;
+  --color-ink-muted:     #7A8FA0;
+
+  /* Status — tuned to the milk-and-sky palette */
+  --color-info:    #2E7DA0;
+  --color-success: #6B8E4E;
+  --color-warning: #D49E3A;
+  --color-danger:  #B14F4F;
+
+  /* Lines — soft blue-grey borders blend with white surfaces */
+  --color-border:        #D5E2EC;
+  --color-border-strong: #B5C7D8;
+
+  /* Specialist accent tints (one per module A–H) — used as 2 px left
+     border on bot bubbles + tinted avatar backgrounds. Chosen to be
+     distinguishable but not garish; all desaturated near brand-primary. */
+  --color-spec-A: #2C8E78;  /* Herd & Welfare */
+  --color-spec-B: #6FA34B;  /* Nutrition & Fodder */
+  --color-spec-C: #3F9CC3;  /* Milking & Hygiene */
+  --color-spec-D: #4A6FB5;  /* Cold Chain */
+  --color-spec-E: #B0712E;  /* Process Engineering */
+  --color-spec-F: #9C4F8E;  /* Quality & Food Safety */
+  --color-spec-G: #C77700;  /* Packaging */
+  --color-spec-H: #4F8C3D;  /* Sustainability */
+
+  /* Typography */
+  --font-display: "Fraunces", "ui-serif", Georgia, serif;
+  --font-sans:    "Inter", "ui-sans-serif", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", "ui-monospace", "SFMono-Regular", monospace;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 31, 26, 0.06);
+  --shadow-md: 0 4px 16px rgba(15, 31, 26, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 31, 26, 0.12);
+
+  /* =====================================================================
+     Agriculture palette (Phase 0). Single source of truth lives in
+     `src/themes.js`; these CSS vars mirror it. Nothing visible consumes
+     these yet — Phase 1 (landing) and Phase 2 (chatbot shell) wire them.
+     ===================================================================== */
+  --ag-cream:        #F5EFE6;
+  --ag-cream-soft:   #FAF3E0;
+  --ag-cream-muted:  #FBF8F1;
+
+  --ag-brown:        #6B4F3A;
+  --ag-brown-deep:   #3A2E26;
+  --ag-brown-soft:   #8B5E3C;
+
+  --ag-gold:         #D4A24C;
+  --ag-gold-soft:    #E8B86D;
+
+  --ag-barn:         #A0522D;
+  --ag-barn-soft:    #B5651D;
+
+  --ag-taupe:        #C9B79C;
+  --ag-taupe-soft:   #E5DACB;
+
+  --ag-sage:         #8A9A5B;
+  /* Dairy-farming flourishes used by SVG illustrations + dividers. */
+  --ag-pasture:      #6B8E4E;
+  --ag-pasture-soft: #A4C77A;
+  --ag-milk:         #FFFFFF;
+  --ag-sky:          #DDEBF5;
+  --ag-sky-deep:     #5DA9D6;
+
+  --ag-ink:          #1F3344;
+  --ag-ink-muted:    #7A8FA0;
+}
+
+/* =========================================================================
+   Per-feature theme tokens — set on a chat-shell element via
+   `data-feature-theme="A"` (or B..I). Descendants read the --feat-*
+   vars without caring which module is active. Phase 2 wires this up.
+
+   Cross-fade between themes happens because the same element re-renders
+   with a different `data-feature-theme` attribute and the CSS vars below
+   transition smoothly via the `[data-feature-theme]` rule further down.
+   ========================================================================= */
+[data-feature-theme="A"] { --feat-primary: #B85C3D; --feat-accent: #E5B7A5; --feat-bubble-bg: #FBEDE6; --feat-sidebar-tint: #F8E5DC; --feat-shell-bg: #FDF5F1; --feat-ink-on: #FFFFFF; }
+[data-feature-theme="B"] { --feat-primary: #C9A227; --feat-accent: #E8D9A5; --feat-bubble-bg: #FDF7E2; --feat-sidebar-tint: #FAF1D6; --feat-shell-bg: #FEFAEE; --feat-ink-on: #3A2E26; }
+[data-feature-theme="C"] { --feat-primary: #6B8CAE; --feat-accent: #CFDDE8; --feat-bubble-bg: #EEF4F9; --feat-sidebar-tint: #E1ECF3; --feat-shell-bg: #F4F8FB; --feat-ink-on: #FFFFFF; }
+[data-feature-theme="D"] { --feat-primary: #3D5A80; --feat-accent: #BCCAE0; --feat-bubble-bg: #ECF0F6; --feat-sidebar-tint: #DDE5F0; --feat-shell-bg: #F2F5FA; --feat-ink-on: #FFFFFF; }
+[data-feature-theme="E"] { --feat-primary: #5A6B7C; --feat-accent: #D0D6DC; --feat-bubble-bg: #F0F3F5; --feat-sidebar-tint: #E2E7EC; --feat-shell-bg: #F5F7F9; --feat-ink-on: #FFFFFF; }
+[data-feature-theme="F"] { --feat-primary: #6B4C7A; --feat-accent: #D5C7DD; --feat-bubble-bg: #F1ECF4; --feat-sidebar-tint: #E5DBEA; --feat-shell-bg: #F6F1F8; --feat-ink-on: #FFFFFF; }
+[data-feature-theme="G"] { --feat-primary: #A0623B; --feat-accent: #E8C9A8; --feat-bubble-bg: #FBF1E6; --feat-sidebar-tint: #F4E2CE; --feat-shell-bg: #FDF6EC; --feat-ink-on: #FFFFFF; }
+[data-feature-theme="H"] { --feat-primary: #8A9A5B; --feat-accent: #C8D1A8; --feat-bubble-bg: #F2F4E8; --feat-sidebar-tint: #E6EBD2; --feat-shell-bg: #F6F8EE; --feat-ink-on: #FFFFFF; }
+[data-feature-theme="I"] { --feat-primary: #5D3A5A; --feat-accent: #C9B7D4; --feat-bubble-bg: #F3EDF5; --feat-sidebar-tint: #E5D8E9; --feat-shell-bg: #F7F1F8; --feat-ink-on: #FFFFFF; }
+
+/* Smooth 400 ms cross-fade when --feat-* vars change (feature switch). */
+[data-feature-theme] {
+  transition: background-color 400ms ease, color 400ms ease, border-color 400ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-feature-theme] { transition: none; }
+}
+
+/* In dark mode every feature theme falls back to the global dark surfaces.
+   The per-feature primary / accent colors stay (so cards still feel like
+   "this is the Cold Chain bot") but the page chrome blends with the rest
+   of the dark UI instead of glaring cream/peach against dark navigation. */
+[data-theme="dark"] [data-feature-theme],
+[data-theme="dark"][data-feature-theme] {
+  --feat-bubble-bg:    var(--color-bg-tinted);
+  --feat-sidebar-tint: var(--color-bg-tinted);
+  --feat-shell-bg:     var(--color-bg-primary);
+}
+
+/* Dark theme — overrides via data-theme attr on <html>.
+   Components that read `var(--color-*)` automatically pick this up. */
+[data-theme="dark"] {
+  /* Dark mode — deep ocean / night-sky surface, with brighter sky-blue
+     primary so contrast stays AA. Designed to coexist with the light
+     dairy theme — toggleable from the sidebar. */
+  --color-brand-primary: #6FB8DC;
+  --color-brand-hover:   #8DCBEA;
+  --color-brand-soft:    #18293A;
+
+  --color-accent:        #A4C77A;
+  --color-accent-hover:  #BCDA94;
+
+  --color-bg-primary:    #0F1820;
+  --color-bg-elevated:   #1A2733;
+  --color-bg-tinted:     #233241;
+
+  --color-ink-primary:   #E5F0F6;
+  --color-ink-secondary: #A8BCCC;
+  --color-ink-muted:     #6E8294;
+
+  --color-border:        #2A3D4F;
+  --color-border-strong: #3D5266;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* Base body — picks up the new tokens. */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+  body {
+    @apply antialiased;
+    background-color: var(--color-bg-primary);
+    color: var(--color-ink-primary);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-feature-settings: "ss01", "ss02";
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+  /* Universal focus ring per spec §4.3 */
+  :where(button, a, [role="button"], input, textarea, select):focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+    border-radius: inherit;
+  }
+}
+
+/* =========================================================================
+   v2 components — Button system per spec §4.3
+   ========================================================================= */
+
+/* Shared button reset (overrides the legacy global `button:hover` further
+   down in this file for elements with .btn-v2). */
+.btn-v2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid transparent;
+  transition: background-color 200ms ease-out, color 200ms ease-out,
+              border-color 200ms ease-out, box-shadow 200ms ease-out,
+              transform 200ms ease-out;
+  position: relative;
+  overflow: hidden;
+}
+.btn-v2:active { transform: translateY(1px); box-shadow: var(--shadow-sm); }
+.btn-v2:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-v2[aria-busy="true"] { cursor: progress; }
+
+/* Sizes */
+.btn-v2.size-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.btn-v2.size-md { height: 40px; padding: 0 16px; font-size: 14px; }
+.btn-v2.size-lg { height: 48px; padding: 0 24px; font-size: 16px; }
+
+/* Variants */
+.btn-v2.variant-primary {
+  background-color: var(--color-brand-primary);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+.btn-v2.variant-primary:hover { background-color: var(--color-brand-hover); box-shadow: var(--shadow-md); }
+
+.btn-v2.variant-accent {
+  background-color: var(--color-accent);
+  color: var(--color-ink-primary);
+  box-shadow: var(--shadow-sm);
+}
+.btn-v2.variant-accent:hover { background-color: var(--color-accent-hover); box-shadow: var(--shadow-md); }
+
+.btn-v2.variant-secondary {
+  background-color: transparent;
+  color: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+}
+.btn-v2.variant-secondary:hover { background-color: var(--color-brand-soft); }
+
+.btn-v2.variant-ghost {
+  background-color: transparent;
+  color: var(--color-brand-primary);
+}
+.btn-v2.variant-ghost:hover { background-color: var(--color-brand-soft); }
+
+.btn-v2.variant-icon {
+  width: 36px; height: 36px; padding: 0;
+  background-color: transparent;
+  color: var(--color-ink-secondary);
+}
+.btn-v2.variant-icon:hover { background-color: var(--color-brand-soft); color: var(--color-brand-primary); }
+
+.btn-v2.variant-destructive {
+  background-color: transparent;
+  color: var(--color-danger);
+}
+.btn-v2.variant-destructive:hover { background-color: rgba(176, 52, 31, 0.08); }
+
+.btn-v2.variant-pill {
+  border-radius: 9999px;
+  height: 30px; padding: 0 14px; font-size: 12.5px;
+  background-color: var(--color-bg-tinted);
+  color: var(--color-ink-primary);
+  border-color: var(--color-border);
+}
+.btn-v2.variant-pill[data-active="true"] {
+  background-color: var(--color-brand-primary);
+  color: #FFFFFF;
+  border-color: var(--color-brand-primary);
+}
+.btn-v2.variant-pill:hover { border-color: var(--color-brand-primary); }
+
+/* Shimmer micro-interaction for primary buttons (per §4.3 footer). */
+@media (prefers-reduced-motion: no-preference) {
+  .btn-v2.variant-primary::after,
+  .btn-v2.variant-accent::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 600ms ease-out;
+    pointer-events: none;
+  }
+  .btn-v2.variant-primary:hover::after,
+  .btn-v2.variant-accent:hover::after { transform: translateX(100%); }
+}
+
+/* =========================================================================
+   v2 utilities used across the new landing page
+   ========================================================================= */
+
+.surface       { background-color: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: 16px; }
+.surface-tinted{ background-color: var(--color-bg-tinted);   border: 1px solid var(--color-border); border-radius: 16px; }
+.ink-primary   { color: var(--color-ink-primary); }
+.ink-secondary { color: var(--color-ink-secondary); }
+.ink-muted     { color: var(--color-ink-muted); }
+.brand-text    { color: var(--color-brand-primary); }
+
+/* Specialist accent border (used on bot bubbles) */
+.spec-A { --spec: var(--color-spec-A); }
+.spec-B { --spec: var(--color-spec-B); }
+.spec-C { --spec: var(--color-spec-C); }
+.spec-D { --spec: var(--color-spec-D); }
+.spec-E { --spec: var(--color-spec-E); }
+.spec-F { --spec: var(--color-spec-F); }
+.spec-G { --spec: var(--color-spec-G); }
+.spec-H { --spec: var(--color-spec-H); }
+.spec-bar-l { border-left: 2px solid var(--spec, var(--color-brand-primary)); }
+.spec-tint { background-color: color-mix(in srgb, var(--spec, var(--color-brand-primary)) 12%, transparent); }
+.spec-ink  { color: var(--spec, var(--color-brand-primary)); }
+
+/* Scroll-triggered fade utility (manual; enable by adding `.reveal` and
+   `.is-visible`) — used by an IntersectionObserver in LandingPage */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 350ms ease-out, transform 350ms ease-out; }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .btn-v2 { transition: none; }
+}
+
+/* =========================================================================
+   Existing animation/markdown/legacy styles — preserved
+   ========================================================================= */
+
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+.animate-shimmer {
+  animation: shimmer 2s infinite linear;
+  background: linear-gradient(to right, #f6f7f8 4%, #edeef1 25%, #f6f7f8 36%);
+  background-size: 1000px 100%;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+
+@keyframes wave { 0%, 100% { height: 4px; } 50% { height: 12px; } }
+.waveform-bar { width: 3px; background-color: currentColor; border-radius: 2px; animation: wave 1s ease-in-out infinite; }
+.waveform-bar:nth-child(1) { animation-delay: 0s; }
+.waveform-bar:nth-child(2) { animation-delay: 0.2s; }
+.waveform-bar:nth-child(3) { animation-delay: 0.4s; }
+.waveform-bar:nth-child(4) { animation-delay: 0.6s; }
+
+.markdown-body { line-height: 1.65; }
+.markdown-body p { @apply mb-3.5; line-height: 1.7; }
+.markdown-body p:last-child { @apply mb-0; }
+.markdown-body ul { @apply list-disc ml-6 mb-3.5; }
+.markdown-body ol { @apply list-decimal ml-6 mb-3.5; }
+.markdown-body li { @apply mb-1.5; line-height: 1.65; }
+.markdown-body h1 { font-size: 1.6em; font-weight: 700; margin: 1.2em 0 0.6em; }
+.markdown-body h2 { font-size: 1.35em; font-weight: 700; margin: 1em 0 0.5em; }
+.markdown-body h3 { font-size: 1.18em; font-weight: 700; margin: 0.9em 0 0.45em; }
+.markdown-body h4 { font-size: 1.05em; font-weight: 700; margin: 0.8em 0 0.4em; }
+.markdown-body strong { font-weight: 600; color: var(--color-ink-primary); }
+.markdown-body code { background-color: var(--color-bg-tinted); padding: 0 4px; border-radius: 4px; font-size: 0.9em; font-family: var(--font-mono); color: var(--color-brand-primary); }
+.markdown-body pre { background-color: #1B2420; color: #EAEEEB; padding: 0.75rem; border-radius: 8px; overflow-x: auto; margin-bottom: 0.75rem; font-size: 0.875rem; font-family: var(--font-mono); }
+.markdown-body pre code { background: transparent; color: inherit; padding: 0; }
+.markdown-body table { width: 100%; border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 0.9em; }
+.markdown-body th, .markdown-body td { border: 1px solid var(--color-border); padding: 6px 10px; text-align: left; }
+.markdown-body th { background-color: var(--color-bg-tinted); font-weight: 600; }
+.markdown-body blockquote { border-left: 3px solid var(--color-brand-primary); padding-left: 12px; color: var(--color-ink-secondary); margin: 0.5rem 0; }
+
+/* GFM-style callouts (rendered by MessageBubble.preprocessCallouts) */
+.callout { margin: 0.75rem 0; padding: 0.75rem 0.875rem; border: 1px solid; border-left-width: 4px; border-radius: 8px; font-size: 0.92em; line-height: 1.55; }
+.callout-info           { background: color-mix(in srgb, var(--color-info)    8%, var(--color-bg-elevated)); border-color: color-mix(in srgb, var(--color-info)    25%, var(--color-border)); border-left-color: var(--color-info); }
+.callout-warning        { background: color-mix(in srgb, var(--color-warning) 8%, var(--color-bg-elevated)); border-color: color-mix(in srgb, var(--color-warning) 25%, var(--color-border)); border-left-color: var(--color-warning); }
+.callout-recommendation { background: color-mix(in srgb, var(--color-success) 8%, var(--color-bg-elevated)); border-color: color-mix(in srgb, var(--color-success) 25%, var(--color-border)); border-left-color: var(--color-success); }
+.callout-danger         { background: color-mix(in srgb, var(--color-danger)  8%, var(--color-bg-elevated)); border-color: color-mix(in srgb, var(--color-danger)  25%, var(--color-border)); border-left-color: var(--color-danger); }
+.callout-info::before,
+.callout-warning::before,
+.callout-recommendation::before,
+.callout-danger::before {
+  display: inline-block; font-weight: 700; font-size: 0.72em; letter-spacing: 0.08em;
+  text-transform: uppercase; margin-right: 0.5rem; padding: 0.05rem 0.35rem; border-radius: 3px;
+}
+.callout-info::before           { content: 'INFO';        color: #fff; background: var(--color-info); }
+.callout-warning::before        { content: 'CAUTION';     color: #fff; background: var(--color-warning); }
+.callout-recommendation::before { content: 'RECOMMENDED'; color: #fff; background: var(--color-success); }
+.callout-danger::before         { content: 'CRITICAL';    color: #fff; background: var(--color-danger); }
+.callout-body { display: inline; }
+.callout-body p { display: inline; margin: 0; }
+
+/* Citation chips — clickable superscript pills inside answer text.
+   Bigger hit area, shadow on hover, and a focus ring so they're obviously
+   interactive (vs just being a number). */
+.cite-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5em;
+  height: 1.35em;
+  padding: 0 0.4em;
+  margin: 0 0.15em;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 0.05em;
+  cursor: pointer;
+  background-color: color-mix(in srgb, var(--cite-accent, var(--color-brand-primary)) 16%, transparent);
+  color: var(--cite-accent, var(--color-brand-primary));
+  border: 1px solid color-mix(in srgb, var(--cite-accent, var(--color-brand-primary)) 35%, transparent);
+  transition: all 180ms ease-out;
+}
+.cite-chip:hover {
+  background-color: var(--cite-accent, var(--color-brand-primary));
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--cite-accent, var(--color-brand-primary)) 35%, transparent);
+}
+.cite-chip:focus-visible {
+  outline: 2px solid var(--cite-accent, var(--color-brand-primary));
+  outline-offset: 2px;
+}
+.cite-chip:active { transform: translateY(0); }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* =========================================================================
+   Composer (chat input bar) — glossy / floating treatment
+   ========================================================================= */
+
+/* The outer pill: subtle backdrop blur, soft halo shadow that picks up
+   the active feature accent, and a luminous focus ring when the textarea
+   inside has focus. */
+.composer-shell {
+  position: relative;
+  border-radius: 22px;
+  background-color: color-mix(in srgb, var(--color-bg-elevated) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+          backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--color-border);
+  box-shadow:
+    0 1px 0 0 color-mix(in srgb, #FFFFFF 6%, transparent) inset,
+    0 18px 42px -18px color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 28%, transparent),
+    0 4px 14px -4px rgba(15, 24, 32, 0.18);
+  transition: border-color 240ms ease, box-shadow 240ms ease, transform 240ms ease;
+}
+.composer-shell:focus-within {
+  border-color: color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 60%, var(--color-border));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 18%, transparent),
+    0 1px 0 0 color-mix(in srgb, #FFFFFF 8%, transparent) inset,
+    0 22px 48px -16px color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 35%, transparent),
+    0 6px 18px -4px rgba(15, 24, 32, 0.22);
+}
+.composer-shell.is-dragging {
+  transform: scale(1.015);
+  border-color: var(--feat-primary, var(--color-brand-primary));
+}
+
+/* Small action chips inside the composer (image, mic, deep research) */
+.composer-chip {
+  width: 38px; height: 38px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px;
+  color: var(--color-ink-secondary);
+  background-color: transparent;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.composer-chip:hover {
+  background-color: color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 10%, transparent);
+  color: var(--feat-primary, var(--color-brand-primary));
+  border-color: color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 22%, transparent);
+}
+.composer-chip:active { transform: scale(0.94); }
+.composer-chip[data-active="true"] {
+  background: linear-gradient(135deg,
+    var(--feat-primary, var(--color-brand-primary)) 0%,
+    color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 70%, #000000) 100%);
+  color: var(--feat-ink-on, #FFFFFF);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #FFFFFF 18%, transparent) inset,
+    0 6px 18px -4px color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 60%, transparent);
+}
+
+/* Deep Research armed — louder version of the active chip. We use a
+   distinct class (added by InputBar.jsx) so this only fires on the
+   Deep Research toggle, not on the mic / image chips when they're
+   "active" for unrelated reasons. */
+.composer-chip-deep[data-active="true"] {
+  position: relative;
+  /* Slightly bigger, harder to miss. */
+  transform: scale(1.04);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #FFFFFF 22%, transparent) inset,
+    0 8px 22px -4px color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 70%, transparent);
+}
+.composer-chip-deep[data-active="true"]::after {
+  /* Pulsing halo so the user cannot miss that they armed the button. */
+  content: "";
+  position: absolute; inset: -5px;
+  border-radius: 16px;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 65%, transparent) 0%,
+    color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 0%,  transparent) 75%);
+  z-index: -1;
+  animation: composer-deep-halo 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.composer-chip-deep[data-active="true"] .material-symbols-outlined {
+  /* Tiny rotation so the icon visibly "scans". */
+  animation: composer-deep-spin 4s linear infinite;
+}
+@keyframes composer-deep-halo {
+  0%, 100% { transform: scale(1.00); opacity: 0.55; }
+  50%      { transform: scale(1.20); opacity: 0.95; }
+}
+@keyframes composer-deep-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .composer-chip-deep[data-active="true"]::after { animation: none; opacity: 0.7; }
+  .composer-chip-deep[data-active="true"] .material-symbols-outlined { animation: none; }
+}
+
+/* Glossy primary action button (Send) */
+.composer-send {
+  position: relative;
+  width: 42px; height: 42px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  color: var(--feat-ink-on, #FFFFFF);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 96%, #FFFFFF) 0%,
+    color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 75%, #000000) 100%);
+  box-shadow:
+    0 1px 0 0 color-mix(in srgb, #FFFFFF 30%, transparent) inset,
+    0 -1px 0 0 color-mix(in srgb, #000000 18%, transparent) inset,
+    0 8px 20px -6px color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 55%, transparent),
+    0 2px 6px -1px rgba(15, 24, 32, 0.20);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    filter 200ms ease;
+}
+.composer-send::before {
+  /* Top-edge specular highlight — that's what sells the "glossy" feel. */
+  content: "";
+  position: absolute; top: 0; left: 8%; right: 8%; height: 45%;
+  border-radius: 14px 14px 30px 30px / 14px 14px 60% 60%;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.40) 0%,
+    rgba(255,255,255,0.06) 100%);
+  pointer-events: none;
+}
+.composer-send:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 1px 0 0 color-mix(in srgb, #FFFFFF 36%, transparent) inset,
+    0 -1px 0 0 color-mix(in srgb, #000000 22%, transparent) inset,
+    0 12px 28px -6px color-mix(in srgb, var(--feat-primary, var(--color-brand-primary)) 70%, transparent),
+    0 3px 8px -1px rgba(15, 24, 32, 0.22);
+}
+.composer-send:active { transform: translateY(1px) scale(0.97); }
+.composer-send:disabled {
+  background: var(--color-bg-tinted);
+  color: var(--color-ink-muted);
+  box-shadow: 0 1px 0 0 color-mix(in srgb, #FFFFFF 4%, transparent) inset;
+  cursor: not-allowed;
+  filter: none;
+}
+.composer-send:disabled::before { display: none; }
+
+/* Stop generating — same glossy treatment, danger-coloured, with a
+   slow-pulsing halo so the user clearly sees a request is in flight. */
+.composer-stop {
+  position: relative;
+  width: 42px; height: 42px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #DD6363 0%, #A03333 100%);
+  box-shadow:
+    0 1px 0 0 rgba(255,255,255,0.34) inset,
+    0 -1px 0 0 rgba(0,0,0,0.24) inset,
+    0 8px 22px -4px rgba(176, 52, 31, 0.55),
+    0 2px 6px -1px rgba(15, 24, 32, 0.22);
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 200ms ease, filter 200ms ease;
+}
+.composer-stop::before {
+  /* Glossy highlight (same trick as Send) */
+  content: "";
+  position: absolute; top: 0; left: 8%; right: 8%; height: 45%;
+  border-radius: 14px 14px 30px 30px / 14px 14px 60% 60%;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.40) 0%,
+    rgba(255,255,255,0.06) 100%);
+  pointer-events: none;
+}
+.composer-stop::after {
+  /* Pulsing halo — communicates "actively generating, click to abort". */
+  content: "";
+  position: absolute; inset: -4px;
+  border-radius: 18px;
+  background: radial-gradient(closest-side,
+    rgba(221, 99, 99, 0.55) 0%,
+    rgba(221, 99, 99, 0.00) 70%);
+  z-index: -1;
+  animation: composer-stop-halo 1.6s ease-in-out infinite;
+}
+@keyframes composer-stop-halo {
+  0%, 100% { transform: scale(1.00); opacity: 0.55; }
+  50%      { transform: scale(1.18); opacity: 0.90; }
+}
+.composer-stop:hover { filter: brightness(1.06); }
+.composer-stop:active { transform: translateY(1px) scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .composer-stop::after { animation: none; }
+}
+
+/* =========================================================================
+   Legacy dark-mode shim — preserved so un-migrated components keep working.
+   New components use [data-theme="dark"] tokens directly and avoid these.
+   ========================================================================= */
+html.dark { background-color: #0F1110; }
+
+html.dark body,
+html.dark #root,
+html.dark main,
+html.dark .bg-white,
+html.dark .bg-\[\#f8fafc\],
+html.dark .bg-\[\#f9fafb\],
+html.dark .bg-slate-50,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100 {
+  background-color: #0F1110 !important;
+  color: #F4EAD5 !important;
+  border-color: #1A1F1C !important;
+}
+
+html.dark aside,
+html.dark .bg-\[\#1A1F1C\],
+html.dark .border-gray-200 {
+  background-color: #1A1F1C !important;
+  border-color: #222826 !important;
+}
+
+html.dark .bg-white.border-gray-100 {
+  background-color: #222826 !important;
+  border-color: #2a3330 !important;
+}
+
+html.dark .text-gray-800,
+html.dark .text-gray-900,
+html.dark .text-gray-700 {
+  color: #F4EAD5 !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-gray-400 {
+  color: #9ab0a6 !important;
+}
+
+html.dark .bg-white\/80 {
+  background-color: rgba(15, 17, 16, 0.85) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html.dark .text-green-700,
+html.dark .text-green-600 {
+  color: #7FB77E !important;
+}
+
+html.dark ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.dark ::-webkit-scrollbar-track { background: #0F1110; }
+html.dark ::-webkit-scrollbar-thumb { background: #1A1F1C; border-radius: 5px; border: 2px solid #0F1110; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #7FB77E; }
+
+/* Legacy button gradient (kept for un-migrated buttons in Sidebar etc). */
+.btn-primary {
+  background: linear-gradient(135deg, #4b7a4a, #7FB77E) !important;
+  color: #0F1110 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 20px rgba(127, 183, 126, 0.2) !important;
+}
+.btn-primary:hover {
+  box-shadow: 0 10px 30px rgba(127, 183, 126, 0.4) !important;
+  filter: brightness(1.1);
+}
