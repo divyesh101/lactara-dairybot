@@ -2,7 +2,7 @@
 
 **Developed by:** Divyesh V. Jawkhede, B.Tech (Agricultural & Food Engineering), IIT Kharagpur
 **Under the supervision of:** Prof. Brijesh Kumar Panda, Department of Agricultural & Food Engineering, IIT Kharagpur
-**Project type:** B.Tech Final Year Project | Jan 2025 – May 2025
+**Project type:** B.Tech Final Year Project | Jan 2026 – May 2026
 
 ---
 
